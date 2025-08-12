@@ -75,12 +75,12 @@ class CheckoutManager {
    */
   createCheckoutModal() {
     const modal = document.createElement('div');
-    modal.className = 'checkout-modal';
+    modal.className = 'checkout-modal mobile-optimized';
     modal.innerHTML = `
       <div class="checkout-modal-content">
         <div class="checkout-header">
           <h2>Checkout</h2>
-          <button class="close-btn" onclick="this.closest('.checkout-modal').remove()">
+          <button class="close-btn touch-friendly" onclick="this.closest('.checkout-modal').remove()" aria-label="Close checkout">
             <i class="fas fa-times"></i>
           </button>
         </div>
@@ -104,7 +104,7 @@ class CheckoutManager {
           ${this.renderCurrentStep()}
         </div>
 
-        <div class="checkout-actions">
+        <div class="checkout-actions mobile-actions">
           ${this.renderStepActions()}
         </div>
       </div>
@@ -343,11 +343,17 @@ class CheckoutManager {
    */
   renderStepActions() {
     const backButton = this.currentStep > 1 ? 
-      `<button class="btn btn-secondary back-btn">Back</button>` : '';
+      `<button class="btn btn-secondary back-btn touch-friendly">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>` : '';
     
     const nextButton = this.currentStep < 3 ? 
-      `<button class="btn btn-primary next-btn">Next</button>` : 
-      `<button class="btn btn-primary place-order-btn">Place Order</button>`;
+      `<button class="btn btn-primary next-btn touch-friendly">
+        Next <i class="fas fa-arrow-right"></i>
+      </button>` : 
+      `<button class="btn btn-primary place-order-btn touch-friendly">
+        <i class="fas fa-credit-card"></i> Place Order
+      </button>`;
 
     return `
       ${backButton}

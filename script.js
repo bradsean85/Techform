@@ -6,6 +6,9 @@ let cartManager;
 let userManager;
 let enhancedCartModal;
 let checkoutManager;
+let mobileNavigationManager;
+let swipeGestureManager;
+let mobileFormOptimizer;
 
 // Initialize the website
 document.addEventListener('DOMContentLoaded', function() {
@@ -37,6 +40,16 @@ function initializeManagers() {
     // Initialize checkout manager
     checkoutManager = new CheckoutManager(apiClient, cartManager, userManager, notificationManager);
     
+    // Initialize mobile enhancements
+    mobileNavigationManager = new MobileNavigationManager();
+    swipeGestureManager = new SwipeGestureManager();
+    mobileFormOptimizer = new MobileFormOptimizer();
+    
+    // Initialize mobile optimizations
+    mobileNavigationManager.initializeMobileOptimizations();
+    swipeGestureManager.initialize();
+    mobileFormOptimizer.initialize();
+    
     // Make managers globally available
     window.apiClient = apiClient;
     window.notificationManager = notificationManager;
@@ -45,6 +58,9 @@ function initializeManagers() {
     window.userManager = userManager;
     window.enhancedCartModal = enhancedCartModal;
     window.checkoutManager = checkoutManager;
+    window.mobileNavigationManager = mobileNavigationManager;
+    window.swipeGestureManager = swipeGestureManager;
+    window.mobileFormOptimizer = mobileFormOptimizer;
     
     // Set up authentication integration
     setupAuthIntegration();
@@ -90,7 +106,22 @@ function setupGlobalEventListeners() {
             showAddToCartFeedback();
         } catch (error) {
             console.error('Failed to add item to cart:', error);
-            notificationManager.error('Failed to add item to cart');
+            
+            // Handle specific inventory errors
+            if (error.message.includes('stock') || error.message.includes('inventory')) {
+                notificationManager.show(error.message, 'error');
+                // Refresh product display to show updated inventory
+                if (window.productManager) {
+                    window.productManager.loadProducts();
+                }
+            } else if (error.message.includes('available')) {
+                notificationManager.show('Product is no longer available', 'error');
+                if (window.productManager) {
+                    window.productManager.loadProducts();
+                }
+            } else {
+                notificationManager.show('Failed to add item to cart', 'error');
+            }
         }
     });
     
@@ -115,6 +146,20 @@ function setupGlobalEventListeners() {
             itemCount: cartManager.getItemCount()
         });
     }, 100);
+    
+    // Periodic cart validation for inventory changes
+    setInterval(async () => {
+        if (cartManager.getItemCount() > 0) {
+            try {
+                const validation = await cartManager.validateCart();
+                if (!validation.isValid && validation.issues.length > 0) {
+                    await cartManager.handleCartIssues(validation.issues);
+                }
+            } catch (error) {
+                console.warn('Cart validation failed:', error);
+            }
+        }
+    }, 60000); // Check every minute
 }
 
 // Setup smooth scrolling for navigation
@@ -190,347 +235,3 @@ function proceedToCheckout() {
         enhancedCartModal.proceedToCheckout();
     }
 }
-
-// Removed old showCartModal function - replaced with EnhancedCartModal
-    
-    const total = cartManager.getTotal();
-    const itemCount = cartManager.getItemCount();
-    
-    modal.innerHTML = `
-        <div class="modal-overlay"></div>
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2><i class="fas fa-shopping-cart"></i> Neural Cart (${itemCount} items)</h2>
-                <button class="modal-close">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="cart-items">
-                    ${items.map(item => `
-                        <div class="cart-item" data-product-id="${item.id}">
-                            <div class="item-icon">
-                                <i class="${item.icon}"></i>
-                            </div>
-                            <div class="item-details">
-                                <h4>${item.name}</h4>
-                                <p class="item-price">$${item.price.toFixed(2)}</p>
-                            </div>
-                            <div class="item-controls">
-                                <button class="quantity-btn minus" onclick="updateCartQuantity(${item.id}, ${item.quantity - 1})">-</button>
-                                <span class="quantity">${item.quantity}</span>
-                                <button class="quantity-btn plus" onclick="updateCartQuantity(${item.id}, ${item.quantity + 1})">+</button>
-                            </div>
-                            <div class="item-total">
-                                $${(item.price * item.quantity).toFixed(2)}
-                            </div>
-                            <button class="remove-item" onclick="removeCartItem(${item.id})" title="Remove item">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    `).join('')}
-                </div>
-                <div class="cart-summary">
-                    <div class="summary-row">
-                        <span>Subtotal:</span>
-                        <span>$${total.toFixed(2)}</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>Shipping:</span>
-                        <span>FREE</span>
-                    </div>
-                    <div class="summary-row total">
-                        <span>Total:</span>
-                        <span>$${total.toFixed(2)}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="continue-shopping" onclick="closeCartModal()">Continue Shopping</button>
-                <button class="checkout-btn" onclick="proceedToCheckout()">
-                    <i class="fas fa-credit-card"></i> Checkout
-                </button>
-            </div>
-        </div>
-    `;
-
-    // Add cart modal styles
-    addCartModalStyles();
-
-    // Add event listeners
-    const closeBtn = modal.querySelector('.modal-close');
-    const overlay = modal.querySelector('.modal-overlay');
-    
-    closeBtn.addEventListener('click', () => modal.remove());
-    overlay.addEventListener('click', () => modal.remove());
-    
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') modal.remove();
-    });
-
-    document.body.appendChild(modal);
-}
-
-// Add cart modal styles
-function addCartModalStyles() {
-    if (document.querySelector('#cart-modal-styles')) return;
-
-    const styles = document.createElement('style');
-    styles.id = 'cart-modal-styles';
-    styles.textContent = `
-        .cart-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 10000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .cart-modal .modal-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(5px);
-        }
-
-        .cart-modal .modal-content {
-            position: relative;
-            background: linear-gradient(145deg, var(--darker-bg), var(--dark-bg));
-            border: 2px solid var(--neon-cyan);
-            max-width: 700px;
-            width: 90%;
-            max-height: 80vh;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 0 50px var(--neon-cyan);
-        }
-
-        .cart-modal .modal-header {
-            padding: 1.5rem;
-            border-bottom: 1px solid var(--neon-cyan);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .cart-modal .modal-header h2 {
-            color: var(--neon-cyan);
-            font-family: 'Orbitron', monospace;
-            margin: 0;
-            text-shadow: 0 0 10px var(--neon-cyan);
-        }
-
-        .cart-modal .modal-close {
-            background: none;
-            border: none;
-            color: var(--neon-pink);
-            font-size: 2rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .cart-modal .modal-close:hover {
-            color: var(--neon-red);
-            text-shadow: 0 0 10px var(--neon-red);
-            transform: scale(1.2);
-        }
-
-        .cart-modal .modal-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 1.5rem;
-        }
-
-        .cart-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem;
-            border: 1px solid rgba(0, 229, 255, 0.2);
-            margin-bottom: 1rem;
-            background: rgba(0, 229, 255, 0.05);
-            transition: all 0.3s ease;
-        }
-
-        .cart-item:hover {
-            border-color: var(--neon-cyan);
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
-        }
-
-        .item-icon {
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--dark-bg);
-            border: 1px solid var(--neon-orange);
-            color: var(--neon-orange);
-            font-size: 1.5rem;
-        }
-
-        .item-details {
-            flex: 1;
-        }
-
-        .item-details h4 {
-            color: var(--neon-cyan);
-            margin: 0 0 0.5rem 0;
-            font-family: 'Orbitron', monospace;
-            font-size: 1rem;
-        }
-
-        .item-price {
-            color: #ccc;
-            margin: 0;
-            font-size: 0.9rem;
-        }
-
-        .item-controls {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .quantity-btn {
-            width: 30px;
-            height: 30px;
-            background: var(--neon-pink);
-            border: 1px solid var(--neon-pink);
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-
-        .quantity-btn:hover {
-            background: var(--neon-red);
-            border-color: var(--neon-red);
-            box-shadow: 0 0 10px var(--neon-red);
-        }
-
-        .quantity {
-            min-width: 30px;
-            text-align: center;
-            color: white;
-            font-weight: bold;
-        }
-
-        .item-total {
-            min-width: 80px;
-            text-align: right;
-            color: var(--neon-pink);
-            font-weight: bold;
-            font-family: 'Orbitron', monospace;
-        }
-
-        .remove-item {
-            background: none;
-            border: 1px solid var(--neon-red);
-            color: var(--neon-red);
-            width: 35px;
-            height: 35px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .remove-item:hover {
-            background: var(--neon-red);
-            color: white;
-            box-shadow: 0 0 10px var(--neon-red);
-        }
-
-        .cart-summary {
-            border-top: 1px solid var(--neon-cyan);
-            padding-top: 1rem;
-            margin-top: 1rem;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 0.5rem;
-            color: white;
-        }
-
-        .summary-row.total {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--neon-pink);
-            border-top: 1px solid rgba(245, 0, 87, 0.3);
-            padding-top: 0.5rem;
-            margin-top: 1rem;
-            font-family: 'Orbitron', monospace;
-        }
-
-        .cart-modal .modal-footer {
-            padding: 1.5rem;
-            border-top: 1px solid var(--neon-cyan);
-            display: flex;
-            gap: 1rem;
-            justify-content: space-between;
-        }
-
-        .continue-shopping {
-            background: transparent;
-            border: 1px solid var(--neon-cyan);
-            color: var(--neon-cyan);
-            padding: 12px 24px;
-            font-family: 'Rajdhani', sans-serif;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            flex: 1;
-        }
-
-        .continue-shopping:hover {
-            background: var(--neon-cyan);
-            color: var(--dark-bg);
-            box-shadow: 0 0 15px var(--neon-cyan);
-        }
-
-        .checkout-btn {
-            background: linear-gradient(45deg, var(--neon-pink), var(--neon-red));
-            border: 1px solid var(--neon-pink);
-            color: white;
-            padding: 12px 24px;
-            font-family: 'Rajdhani', sans-serif;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            flex: 1;
-        }
-
-        .checkout-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 25px var(--neon-pink);
-        }
-
-        @media (max-width: 768px) {
-            .cart-item {
-                flex-wrap: wrap;
-                gap: 0.5rem;
-            }
-
-            .item-controls {
-                order: 3;
-            }
-
-            .item-total {
-                order: 4;
-                width: 100%;
-                text-align: left;
-                margin-top: 0.5rem;
-            }
-        }
-    `;
-
-    document.head.appendChild(styles);
-}
-
-// Old cart management functions removed - functionality moved to EnhancedCartModal

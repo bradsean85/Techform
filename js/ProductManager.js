@@ -362,12 +362,12 @@ class ProductManager {
       <p>${product.description}</p>
       <div class="product-price">$${product.price.toFixed(2)}</div>
       <div class="product-actions">
-        <button class="add-to-cart" 
+        <button class="add-to-cart touch-friendly" 
                 onclick="window.productManager.addToCart(${product.id})"
                 ${isOutOfStock ? 'disabled' : ''}>
           ${isOutOfStock ? 'OUT OF STOCK' : 'Add to Cart'}
         </button>
-        <button class="view-details" onclick="window.productManager.showProductDetails(${product.id})">
+        <button class="view-details touch-friendly" onclick="window.productManager.showProductDetails(${product.id})">
           View Details
         </button>
       </div>

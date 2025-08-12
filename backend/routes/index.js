@@ -22,6 +22,6 @@ router.use('/auth', authRoutes);
 router.use('/products', productRoutes);
 router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
-// router.use('/admin', adminRoutes);
+router.use('/admin', adminRoutes);
 
 module.exports = router;

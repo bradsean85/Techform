@@ -49,6 +49,49 @@ class Product {
     }
   }
 
+  // Create new product (static method)
+  static async create(productData) {
+    try {
+      const product = new Product(productData);
+      await product.save();
+      return product;
+    } catch (error) {
+      throw new Error(`Failed to create product: ${error.message}`);
+    }
+  }
+
+  // Update product with partial data
+  async update(updates) {
+    try {
+      if (!this.id) {
+        throw new Error('Cannot update product without ID');
+      }
+
+      // Update instance properties
+      Object.keys(updates).forEach(key => {
+        if (updates[key] !== undefined) {
+          this[key] = updates[key];
+        }
+      });
+
+      // Save to database
+      const result = await database.run(`
+        UPDATE products 
+        SET name = ?, description = ?, price = ?, category = ?, icon = ?, 
+            images = ?, specifications = ?, inventory = ?, is_active = ?, 
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `, [
+        this.name, this.description, this.price, this.category, this.icon,
+        this.images, this.specifications, this.inventory, this.isActive, this.id
+      ]);
+      
+      return result.changes > 0;
+    } catch (error) {
+      throw new Error(`Failed to update product: ${error.message}`);
+    }
+  }
+
   // Find product by ID
   static async findById(id) {
     try {
@@ -276,6 +319,67 @@ class Product {
     } catch (error) {
       throw new Error(`Failed to find products by category: ${error.message}`);
     }
+  }
+
+  // Generate comprehensive inventory report for export
+  static async generateInventoryReport() {
+    try {
+      const inventoryReport = await database.all(`
+        SELECT 
+          p.id,
+          p.name,
+          p.category,
+          p.price,
+          p.inventory,
+          p.is_active,
+          p.created_at,
+          p.updated_at,
+          CASE 
+            WHEN p.inventory = 0 THEN 'Out of Stock'
+            WHEN p.inventory <= 5 THEN 'Low Stock'
+            ELSE 'In Stock'
+          END as inventory_status,
+          COALESCE(SUM(oi.quantity), 0) as total_sold,
+          COALESCE(SUM(oi.quantity * oi.price), 0) as total_revenue
+        FROM products p
+        LEFT JOIN order_items oi ON p.id = oi.product_id
+        LEFT JOIN orders o ON oi.order_id = o.id AND o.payment_status = 'completed'
+        GROUP BY p.id, p.name, p.category, p.price, p.inventory, p.is_active, p.created_at, p.updated_at
+        ORDER BY p.category, p.name
+      `);
+
+      const summary = await Product.getInventorySummary();
+
+      return {
+        report: inventoryReport,
+        summary
+      };
+    } catch (error) {
+      throw new Error(`Failed to generate inventory report: ${error.message}`);
+    }
+  }
+
+  // Convert inventory report data to CSV format
+  static convertToCSV(reportData) {
+    if (!reportData.report || reportData.report.length === 0) {
+      return 'No data available';
+    }
+
+    const headers = Object.keys(reportData.report[0]);
+    const csvHeaders = headers.join(',');
+    
+    const csvRows = reportData.report.map(row => {
+      return headers.map(header => {
+        const value = row[header];
+        // Escape commas and quotes in CSV
+        if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+          return `"${value.replace(/"/g, '""')}"`;
+        }
+        return value || '';
+      }).join(',');
+    });
+
+    return [csvHeaders, ...csvRows].join('\n');
   }
 
   // Convert to JSON (for API responses)

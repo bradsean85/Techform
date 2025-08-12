@@ -85,15 +85,27 @@ class CartManager {
   // Add item to cart
   async addItem(productId, quantity = 1) {
     try {
-      // Add to local cart first for immediate UI feedback
-      const existingItem = this.cart.find(item => item.id === productId);
+      // Get product details first to check inventory
+      const product = await this.getProductDetails(productId);
       
+      // Check if product is available
+      if (!product.isActive) {
+        throw new Error('Product is no longer available');
+      }
+      
+      // Check inventory for local cart
+      const existingItem = this.cart.find(item => item.id === productId);
+      const currentQuantity = existingItem ? existingItem.quantity : 0;
+      const totalQuantity = currentQuantity + quantity;
+      
+      if (totalQuantity > product.inventory) {
+        throw new Error(`Only ${product.inventory} items available in stock`);
+      }
+
+      // Add to local cart
       if (existingItem) {
         existingItem.quantity += quantity;
       } else {
-        // For local cart, we need product details
-        // In a real app, you'd fetch this from the products API
-        const product = await this.getProductDetails(productId);
         this.cart.push({
           ...product,
           quantity: quantity
@@ -117,7 +129,22 @@ class CartManager {
           }
         } catch (error) {
           console.warn('Failed to sync add to cart with server:', error);
-          // Continue with local cart functionality
+          
+          // Handle specific server errors
+          if (error.message.includes('inventory') || error.message.includes('stock')) {
+            // Revert local cart changes
+            if (existingItem) {
+              existingItem.quantity -= quantity;
+              if (existingItem.quantity <= 0) {
+                this.cart = this.cart.filter(item => item.id !== productId);
+              }
+            } else {
+              this.cart = this.cart.filter(item => item.id !== productId);
+            }
+            this.saveToLocalStorage();
+            this.updateCartDisplay();
+            throw new Error('Not enough items in stock');
+          }
         }
       }
 
@@ -381,16 +408,83 @@ class CartManager {
   // Validate cart items with server
   async validateCart() {
     try {
-      const response = await this.makeApiRequest('/cart/validate');
-      if (response.success) {
+      if (this.isAuthenticated || this.sessionId) {
+        const response = await this.makeApiRequest('/cart/validate');
+        if (response.success) {
+          return {
+            isValid: response.data.isValid,
+            issues: response.data.issues || []
+          };
+        }
+      } else {
+        // Validate local cart
+        const issues = [];
+        for (const item of this.cart) {
+          try {
+            const product = await this.getProductDetails(item.id);
+            if (!product.isActive) {
+              issues.push({
+                type: 'unavailable',
+                productId: item.id,
+                productName: item.name,
+                message: 'Product is no longer available'
+              });
+            } else if (item.quantity > product.inventory) {
+              issues.push({
+                type: 'insufficient_inventory',
+                productId: item.id,
+                productName: item.name,
+                requested: item.quantity,
+                available: product.inventory,
+                message: `Only ${product.inventory} items available`
+              });
+            }
+          } catch (error) {
+            console.warn(`Failed to validate product ${item.id}:`, error);
+          }
+        }
         return {
-          isValid: response.data.isValid,
-          issues: response.data.issues || []
+          isValid: issues.length === 0,
+          issues: issues
         };
       }
     } catch (error) {
       console.warn('Failed to validate cart:', error);
     }
+    
+    return { isValid: true, issues: [] };
+  }
+
+  // Handle cart validation issues
+  async handleCartIssues(issues) {
+    if (issues.length === 0) return;
+
+    let message = 'Cart validation issues found:\n';
+    let hasChanges = false;
+    
+    for (const issue of issues) {
+      message += `• ${issue.productName}: ${issue.message}\n`;
+      
+      // Auto-fix inventory issues
+      if (issue.type === 'insufficient_inventory' && issue.available > 0) {
+        await this.updateQuantity(issue.productId, issue.available);
+        hasChanges = true;
+      } else if (issue.type === 'unavailable' || issue.available === 0) {
+        await this.removeItem(issue.productId);
+        hasChanges = true;
+      }
+    }
+
+    if (hasChanges) {
+      message += '\nYour cart has been automatically updated.';
+    }
+
+    if (window.notificationManager) {
+      window.notificationManager.show(message, 'warning');
+    } else {
+      alert(message);
+    }
+  }
     
     return { isValid: true, issues: [] };
   }

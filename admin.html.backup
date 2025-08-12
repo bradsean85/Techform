@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Cyberpunk Tech Store</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Admin-specific styles */
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .admin-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .nav-button.active {
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-blue));
+        }
+
+        .admin-section {
+            display: none;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+            border: 1px solid var(--neon-blue);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--neon-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .alerts-container {
+            margin-bottom: 2rem;
+        }
+
+        .alert {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid var(--neon-red);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert.warning {
+            background: rgba(255, 255, 0, 0.1);
+            border-color: #ffff00;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+            color: var(--neon-red);
+        }
+
+        .alert.warning .alert-icon {
+            color: #ffff00;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .inventory-table th,
+        .inventory-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .inventory-table th {
+            background: rgba(0, 255, 255, 0.1);
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .inventory-table tr:hover {
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        .inventory-input {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 4px;
+            padding: 0.5rem;
+            color: white;
+            width: 80px;
+            text-align: center;
+        }
+
+        .inventory-input:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+        }
+
+        .update-btn {
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-blue));
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .update-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-in-stock {
+            background: rgba(0, 255, 0, 0.2);
+            color: var(--neon-green);
+        }
+
+        .status-low-stock {
+            background: rgba(255, 255, 0, 0.2);
+            color: #ffff00;
+        }
+
+        .status-out-of-stock {
+            background: rgba(255, 0, 0, 0.2);
+            color: var(--neon-red);
+        }
+
+        .bulk-actions {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-select {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 4px;
+            padding: 0.5rem;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--neon-blue);
+            padding: 2rem;
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid var(--neon-red);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--neon-red);
+            margin-bottom: 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(0, 50, 100, 0.1));
+            border: 1px solid var(--neon-blue);
+            border-radius: 12px;
+            padding: 0;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            padding: 1rem;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: white;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .close {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: var(--neon-red);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 4px;
+            padding: 0.5rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+        }
+
+        .form-textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 4px;
+            padding: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+        }
+
+        .form-select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--neon-blue);
+            border-radius: 4px;
+            padding: 0.5rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+        }
+
+        .form-checkbox {
+            margin-right: 0.5rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 1rem;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .inventory-table {
+                font-size: 0.8rem;
+            }
+            
+            .inventory-table th,
+            .inventory-table td {
+                padding: 0.5rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 95vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1><i class="fas fa-cogs"></i> Admin Dashboard</h1>
+            <p>Manage your cyberpunk tech store inventory and analytics</p>
+        </div>
+
+        <nav class="admin-nav">
+            <button class="nav-button active" onclick="showSection('dashboard')">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </button>
+            <button class="nav-button" onclick="showSection('inventory')">
+                <i class="fas fa-boxes"></i> Inventory
+            </button>
+            <button class="nav-button" onclick="showSection('products')">
+                <i class="fas fa-cog"></i> Products
+            </button>
+            <button class="nav-button" onclick="showSection('users')">
+                <i class="fas fa-users"></i> Users
+            </button>
+            <button class="nav-button" onclick="showSection('alerts')">
+                <i class="fas fa-exclamation-triangle"></i> Alerts
+            </button>
+            <button class="nav-button" onclick="showSection('analytics')">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </button>
+            <button class="nav-button" onclick="window.location.href='index.html'">
+                <i class="fas fa-store"></i> Back to Store
+            </button>
+        </nav>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="admin-section active">
+            <h2><i class="fas fa-chart-line"></i> Inventory Dashboard</h2>
+            <div id="dashboard-content" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading dashboard...
+            </div>
+        </section>
+
+        <!-- Inventory Management Section -->
+        <section id="inventory" class="admin-section">
+            <h2><i class="fas fa-boxes"></i> Inventory Management</h2>
+            
+            <div class="filter-controls">
+                <select id="categoryFilter" class="filter-select">
+                    <option value="">All Categories</option>
+                </select>
+                <select id="statusFilter" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="in_stock">In Stock</option>
+                    <option value="low_stock">Low Stock</option>
+                    <option value="out_of_stock">Out of Stock</option>
+                </select>
+                <button class="nav-button" onclick="loadInventory()">
+                    <i class="fas fa-refresh"></i> Refresh
+                </button>
+            </div>
+
+            <div class="bulk-actions">
+                <button class="nav-button" onclick="showBulkUpdateModal()">
+                    <i class="fas fa-edit"></i> Bulk Update
+                </button>
+                <button class="nav-button" onclick="exportInventory()">
+                    <i class="fas fa-download"></i> Export CSV
+                </button>
+            </div>
+
+            <div id="inventory-content" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading inventory...
+            </div>
+        </section>
+
+        <!-- Product Management Section -->
+        <section id="products" class="admin-section">
+            <h2><i class="fas fa-cog"></i> Product Management</h2>
+            
+            <div class="bulk-actions">
+                <button class="nav-button" onclick="showProductModal()">
+                    <i class="fas fa-plus"></i> Add Product
+                </button>
+                <button class="nav-button" onclick="adminManager.loadProducts()">
+                    <i class="fas fa-refresh"></i> Refresh
+                </button>
+            </div>
+
+            <div id="products-content" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading products...
+            </div>
+        </section>
+
+        <!-- User Management Section -->
+        <section id="users" class="admin-section">
+            <h2><i class="fas fa-users"></i> User Management</h2>
+            
+            <div class="filter-controls">
+                <input type="text" id="userSearch" placeholder="Search users..." class="inventory-input" style="width: 200px;">
+                <select id="adminFilter" class="filter-select">
+                    <option value="">All Users</option>
+                    <option value="true">Admins Only</option>
+                    <option value="false">Customers Only</option>
+                </select>
+                <button class="nav-button" onclick="adminManager.loadUsers()">
+                    <i class="fas fa-refresh"></i> Refresh
+                </button>
+            </div>
+
+            <div id="users-content" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading users...
+            </div>
+        </section>
+
+        <!-- Alerts Section -->
+        <section id="alerts" class="admin-section">
+            <h2><i class="fas fa-exclamation-triangle"></i> Stock Alerts</h2>
+            <div id="alerts-content" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading alerts...
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="admin-section">
+            <h2><i class="fas fa-chart-bar"></i> Sales Analytics & Reports</h2>
+            <div id="analytics-dashboard"></div>
+        </section>
+    </div>
+
+    <!-- Bulk Update Modal -->
+    <div id="bulkUpdateModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bulk Update Inventory</h3>
+                <span class="close" onclick="closeBulkUpdateModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Upload a CSV file or manually enter updates:</p>
+                <textarea id="bulkUpdateText" placeholder="Format: productId,quantity&#10;1,50&#10;2,25&#10;3,100" rows="10" style="width: 100%; background: rgba(0,0,0,0.8); border: 1px solid var(--neon-blue); color: white; padding: 1rem; border-radius: 4px;"></textarea>
+                <div style="margin-top: 1rem;">
+                    <button class="nav-button" onclick="processBulkUpdate()">
+                        <i class="fas fa-save"></i> Update Inventory
+                    </button>
+                    <button class="nav-button" onclick="closeBulkUpdateModal()" style="background: rgba(255,0,0,0.3);">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Add Product</h3>
+                <span class="close" onclick="closeProductModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="productForm" enctype="multipart/form-data">
+                    <input type="hidden" id="productId" name="productId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Product Name *</label>
+                        <input type="text" id="productName" name="name" required class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Description *</label>
+                        <textarea id="productDescription" name="description" required rows="3" class="form-textarea"></textarea>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Price *</label>
+                            <input type="number" id="productPrice" name="price" required step="0.01" min="0" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select id="productCategory" name="category" required class="form-select">
+                                <option value="">Select Category</option>
+                                <option value="processors">Processors</option>
+                                <option value="memory">Memory</option>
+                                <option value="storage">Storage</option>
+                                <option value="graphics">Graphics</option>
+                                <option value="networking">Networking</option>
+                                <option value="accessories">Accessories</option>
+                                <option value="neural-tech">Neural Tech</option>
+                                <option value="displays">Displays</option>
+                                <option value="cybernetics">Cybernetics</option>
+                                <option value="ar-vr">AR/VR</option>
+                                <option value="gaming">Gaming</option>
+                                <option value="security">Security</option>
+                                <option value="power">Power</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Icon Class</label>
+                            <input type="text" id="productIcon" name="icon" placeholder="fas fa-microchip" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Initial Inventory</label>
+                            <input type="number" id="productInventory" name="inventory" min="0" value="0" class="form-input">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Product Image</label>
+                        <input type="file" id="productImage" name="image" accept="image/*" style="color: white;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Specifications (JSON)</label>
+                        <textarea id="productSpecs" name="specifications" rows="4" placeholder='{"processor": "Intel i7", "memory": "16GB", "storage": "1TB SSD"}' class="form-textarea"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; color: var(--neon-blue);">
+                            <input type="checkbox" id="productActive" name="isActive" checked class="form-checkbox">
+                            Product Active
+                        </label>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <button type="submit" class="nav-button">
+                            <i class="fas fa-save"></i> Save Product
+                        </button>
+                        <button type="button" class="nav-button" onclick="closeProductModal()" style="background: rgba(255,0,0,0.3);">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ApiClient.js"></script>
+    <script src="js/NotificationManager.js"></script>
+    <script src="js/AnalyticsManager.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        class AdminManager {
+            constructor() {
+                this.apiClient = new ApiClient();
+                this.notificationManager = new NotificationManager();
+                this.analyticsManager = new AnalyticsManager(this.apiClient);
+                this.currentSection = 'dashboard';
+                this.inventoryData = [];
+                this.init();
+            }
+
+            async init() {
+                // Check if user is admin
+                const token = localStorage.getItem('authToken');
+                if (!token) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                try {
+                    const user = await this.apiClient.auth.getProfile();
+                    if (!user.data.isAdmin) {
+                        this.notificationManager.show('Access denied. Admin privileges required.', 'error');
+                        setTimeout(() => window.location.href = 'index.html', 2000);
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Auth check failed:', error);
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                await this.loadDashboard();
+            }
+
+            async loadDashboard() {
+                try {
+                    const response = await this.apiClient.get('/admin/inventory/dashboard');
+                    const { summary, lowStockProducts, outOfStockProducts } = response.data;
+
+                    document.getElementById('dashboard-content').innerHTML = `
+                        <div class="dashboard-stats">
+                            <div class="stat-card">
+                                <div class="stat-value">${summary.totalProducts}</div>
+                                <div class="stat-label">Total Products</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${summary.inStockCount}</div>
+                                <div class="stat-label">In Stock</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${summary.lowStockCount}</div>
+                                <div class="stat-label">Low Stock</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${summary.outOfStockCount}</div>
+                                <div class="stat-label">Out of Stock</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${summary.totalInventoryValue}</div>
+                                <div class="stat-label">Total Units</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${summary.averageInventory}</div>
+                                <div class="stat-label">Avg per Product</div>
+                            </div>
+                        </div>
+
+                        ${outOfStockProducts.length > 0 ? `
+                            <div class="alerts-container">
+                                <h3 style="color: var(--neon-red); margin-bottom: 1rem;">
+                                    <i class="fas fa-exclamation-circle"></i> Critical Alerts
+                                </h3>
+                                ${outOfStockProducts.map(product => `
+                                    <div class="alert">
+                                        <i class="fas fa-exclamation-triangle alert-icon"></i>
+                                        <div>
+                                            <strong>${product.name}</strong> is out of stock
+                                            <br><small>Immediate restocking required</small>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${lowStockProducts.length > 0 ? `
+                            <div class="alerts-container">
+                                <h3 style="color: #ffff00; margin-bottom: 1rem;">
+                                    <i class="fas fa-exclamation-triangle"></i> Low Stock Warnings
+                                </h3>
+                                ${lowStockProducts.filter(p => p.inventory > 0).map(product => `
+                                    <div class="alert warning">
+                                        <i class="fas fa-exclamation-triangle alert-icon"></i>
+                                        <div>
+                                            <strong>${product.name}</strong> is running low (${product.inventory} remaining)
+                                            <br><small>Consider restocking soon</small>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    `;
+                } catch (error) {
+                    console.error('Dashboard load error:', error);
+                    document.getElementById('dashboard-content').innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Failed to load dashboard data. Please try again.
+                        </div>
+                    `;
+                }
+            }
+
+            async loadInventory() {
+                try {
+                    const categoryFilter = document.getElementById('categoryFilter').value;
+                    const statusFilter = document.getElementById('statusFilter').value;
+                    
+                    const params = new URLSearchParams();
+                    if (categoryFilter) params.append('category', categoryFilter);
+                    if (statusFilter) params.append('status', statusFilter);
+                    
+                    const response = await this.apiClient.get(`/admin/inventory/products?${params}`);
+                    this.inventoryData = response.data.products;
+
+                    // Populate category filter if empty
+                    if (document.getElementById('categoryFilter').children.length === 1) {
+                        const categories = [...new Set(this.inventoryData.map(p => p.category))];
+                        categories.forEach(category => {
+                            const option = document.createElement('option');
+                            option.value = category;
+                            option.textContent = category.charAt(0).toUpperCase() + category.slice(1);
+                            document.getElementById('categoryFilter').appendChild(option);
+                        });
+                    }
+
+                    this.renderInventoryTable();
+                } catch (error) {
+                    console.error('Inventory load error:', error);
+                    document.getElementById('inventory-content').innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Failed to load inventory data. Please try again.
+                        </div>
+                    `;
+                }
+            }
+
+            renderInventoryTable() {
+                const content = `
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                                <th>New Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${this.inventoryData.map(product => `
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <i class="${product.icon}" style="color: var(--neon-blue);"></i>
+                                            <strong>${product.name}</strong>
+                                        </div>
+                                    </td>
+                                    <td>${product.category}</td>
+                                    <td>$${product.price.toFixed(2)}</td>
+                                    <td>${product.inventory}</td>
+                                    <td>
+                                        <span class="status-badge status-${product.inventoryStatus.replace('_', '-')}">
+                                            ${product.inventoryStatus.replace('_', ' ').toUpperCase()}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <input type="number" 
+                                               class="inventory-input" 
+                                               id="inventory-${product.id}"
+                                               value="${product.inventory}" 
+                                               min="0">
+                                    </td>
+                                    <td>
+                                        <button class="update-btn" onclick="adminManager.updateInventory(${product.id})">
+                                            <i class="fas fa-save"></i> Update
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+
+                document.getElementById('inventory-content').innerHTML = content;
+            }
+
+            async updateInventory(productId) {
+                try {
+                    const newQuantity = parseInt(document.getElementById(`inventory-${productId}`).value);
+                    
+                    if (isNaN(newQuantity) || newQuantity < 0) {
+                        this.notificationManager.show('Please enter a valid quantity', 'error');
+                        return;
+                    }
+
+                    const response = await this.apiClient.put(`/admin/inventory/products/${productId}`, {
+                        inventory: newQuantity
+                    });
+
+                    if (response.success) {
+                        this.notificationManager.show(response.data.message, 'success');
+                        await this.loadInventory(); // Refresh the table
+                        await this.loadDashboard(); // Refresh dashboard stats
+                    }
+                } catch (error) {
+                    console.error('Inventory update error:', error);
+                    this.notificationManager.show('Failed to update inventory', 'error');
+                }
+            }
+
+            async loadAlerts() {
+                try {
+                    const response = await this.apiClient.get('/admin/inventory/alerts');
+                    const { alerts } = response.data;
+
+                    if (alerts.length === 0) {
+                        document.getElementById('alerts-content').innerHTML = `
+                            <div style="text-align: center; color: var(--neon-green); padding: 2rem;">
+                                <i class="fas fa-check-circle" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                                <h3>All Good!</h3>
+                                <p>No inventory alerts at this time.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    const content = `
+                        <div class="dashboard-stats" style="margin-bottom: 2rem;">
+                            <div class="stat-card">
+                                <div class="stat-value">${alerts.length}</div>
+                                <div class="stat-label">Total Alerts</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: var(--neon-red);">
+                                    ${alerts.filter(a => a.severity === 'critical').length}
+                                </div>
+                                <div class="stat-label">Critical</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" style="color: #ffff00;">
+                                    ${alerts.filter(a => a.severity === 'warning').length}
+                                </div>
+                                <div class="stat-label">Warnings</div>
+                            </div>
+                        </div>
+
+                        <div class="alerts-container">
+                            ${alerts.map(alert => `
+                                <div class="alert ${alert.severity === 'warning' ? 'warning' : ''}">
+                                    <i class="fas fa-exclamation-triangle alert-icon"></i>
+                                    <div style="flex: 1;">
+                                        <strong>${alert.product.name}</strong>
+                                        <br>${alert.message}
+                                        <br><small style="color: #888;">${alert.actionRequired}</small>
+                                    </div>
+                                    <button class="update-btn" onclick="adminManager.quickRestock(${alert.product.id})">
+                                        <i class="fas fa-plus"></i> Quick Restock
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+
+                    document.getElementById('alerts-content').innerHTML = content;
+                } catch (error) {
+                    console.error('Alerts load error:', error);
+                    document.getElementById('alerts-content').innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Failed to load alerts. Please try again.
+                        </div>
+                    `;
+                }
+            }
+
+            async quickRestock(productId) {
+                const quantity = prompt('Enter restock quantity:');
+                if (quantity && !isNaN(quantity) && parseInt(quantity) > 0) {
+                    try {
+                        const product = this.inventoryData.find(p => p.id === productId);
+                        const newQuantity = (product?.inventory || 0) + parseInt(quantity);
+                        
+                        await this.apiClient.put(`/admin/inventory/products/${productId}`, {
+                            inventory: newQuantity
+                        });
+
+                        this.notificationManager.show(`Added ${quantity} units to inventory`, 'success');
+                        await this.loadAlerts();
+                        await this.loadDashboard();
+                    } catch (error) {
+                        console.error('Quick restock error:', error);
+                        this.notificationManager.show('Failed to restock item', 'error');
+                    }
+                }
+            }
+
+            async loadAnalytics() {
+                try {
+                    await this.analyticsManager.loadDashboard();
+                } catch (error) {
+                    console.error('Analytics load error:', error);
+                    document.getElementById('analytics-dashboard').innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Failed to load analytics data. Please try again.
+                        </div>
+                    `;
+                }
+            }
+
+
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                            <div>
+                                <h3 style="color: var(--neon-blue); margin-bottom: 1rem;">Orders by Status</h3>
+                                <table class="inventory-table">
+                                    <thead>
+                                        <tr><th>Status</th><th>Count</th><th>Revenue</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        ${salesByStatus.map(status => `
+                                            <tr>
+                                                <td>${status.status}</td>
+                                                <td>${status.count}</td>
+                                                <td>$${(status.revenue || 0).toFixed(2)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div>
+                                <h3 style="color: var(--neon-blue); margin-bottom: 1rem;">Top Selling Products</h3>
+                                <table class="inventory-table">
+                                    <thead>
+                                        <tr><th>Product</th><th>Sold</th><th>Revenue</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        ${topProducts.map(product => `
+                                            <tr>
+                                                <td>${product.name || 'Unknown'}</td>
+                                                <td>${product.total_sold}</td>
+                                                <td>$${(product.total_revenue || 0).toFixed(2)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('analytics-content').innerHTML = content;
+                } catch (error) {
+                    console.error('Analytics load error:', error);
+                    document.getElementById('analytics-content').innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Failed to load analytics. Please try again.
+                        </div>
+                    `;
+                }
+            }
+
+            exportInventory() {
+                if (this.inventoryData.length === 0) {
+                    this.notificationManager.show('No inventory data to export', 'warning');
+                    return;
+                }
+
+                const csvContent = [
+                    ['Product ID', 'Name', 'Category', 'Price', 'Inventory', 'Status'],
+                    ...this.inventoryData.map(product => [
+                        product.id,
+                        product.name,
+                        product.category,
+                        product.price,
+                        product.inventory,
+                        product.inventoryStatus
+                    ])
+                ].map(row => row.join(',')).join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `inventory-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+
+                this.notificationManager.show('Inventory exported successfully', 'success');
+            }
+
+            async loadProducts() {
+                try {
+                    const response = await this.apiClient.get('/products');
+                    const products = response.data.products;
+
+                    const content = `
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Inventory</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${products.map(product => `
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="${product.icon}" style="color: var(--neon-blue);"></i>
+                                                <strong>${product.name}</strong>
+                                            </div>
+                                        </td>
+                                        <td>${product.category}</td>
+                                        <td>$${product.price.toFixed(2)}</td>
+                                        <td>${product.inventory}</td>
+                                        <td>
+                                            <span class="status-badge ${product.isActive ? 'status-in-stock' : 'status-out-of-stock'}">
+                                                ${product.isActive ? 'ACTIVE' : 'INACTIVE'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="update-btn" onclick="adminManager.editProduct(${product.id})" style="margin-right: 0.5rem;">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button class="update-btn" onclick="adminManager.deleteProduct(${product.id})" style="background: rgba(255,0,0,0.3);">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+
+                    document.getElementById('products-content').innerHTML = content;
+                } catch (error) {
+                    console.error('Products load error:', error);
+                    document.getElementById('products-content').innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Failed to load products. Please try again.
+                        </div>
+                    `;
+                }
+            }
+
+            async editProduct(productId) {
+                try {
+                    const response = await this.apiClient.get(`/products/${productId}`);
+                    const product = response.data.product;
+
+                    // Populate form
+                    document.getElementById('productModalTitle').textContent = 'Edit Product';
+                    document.getElementById('productId').value = product.id;
+                    document.getElementById('productName').value = product.name;
+                    document.getElementById('productDescription').value = product.description;
+                    document.getElementById('productPrice').value = product.price;
+                    document.getElementById('productCategory').value = product.category;
+                    document.getElementById('productIcon').value = product.icon;
+                    document.getElementById('productInventory').value = product.inventory;
+                    document.getElementById('productSpecs').value = JSON.stringify(product.specifications, null, 2);
+                    document.getElementById('productActive').checked = product.isActive;
+
+                    showProductModal();
+                } catch (error) {
+                    console.error('Product edit error:', error);
+                    this.notificationManager.show('Failed to load product details', 'error');
+                }
+            }
+
+            async deleteProduct(productId) {
+                if (!confirm('Are you sure you want to delete this product?')) {
+                    return;
+                }
+
+                try {
+                    const response = await this.apiClient.delete(`/admin/products/${productId}`);
+                    if (response.success) {
+                        this.notificationManager.show('Product deleted successfully', 'success');
+                        await this.loadProducts();
+                    }
+                } catch (error) {
+                    console.error('Product deletion error:', error);
+                    this.notificationManager.show('Failed to delete product', 'error');
+                }
+            }
+
+            async loadUsers() {
+                try {
+                    const search = document.getElementById('userSearch')?.value || '';
+                    const isAdmin = document.getElementById('adminFilter')?.value || '';
+                    
+                    const params = new URLSearchParams();
+                    if (search) params.append('search', search);
+                    if (isAdmin) params.append('isAdmin', isAdmin);
+                    
+                    const response = await this.apiClient.get(`/admin/users?${params}`);
+                    const users = response.data.users;
+
+                    const content = `
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${users.map(user => `
+                                    <tr>
+                                        <td>
+                                            <strong>${user.firstName} ${user.lastName}</strong>
+                                        </td>
+                                        <td>${user.email}</td>
+                                        <td>${user.phone || 'N/A'}</td>
+                                        <td>
+                                            <span class="status-badge ${user.isAdmin ? 'status-low-stock' : 'status-in-stock'}">
+                                                ${user.isAdmin ? 'ADMIN' : 'CUSTOMER'}
+                                            </span>
+                                        </td>
+                                        <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                                        <td>
+                                            <button class="update-btn" onclick="adminManager.viewUserDetails(${user.id})" style="margin-right: 0.5rem;">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                            <button class="update-btn" onclick="adminManager.toggleUserAdmin(${user.id}, ${!user.isAdmin})" 
+                                                    style="background: ${user.isAdmin ? 'rgba(255,0,0,0.3)' : 'rgba(0,255,0,0.3)'};">
+                                                <i class="fas fa-user-${user.isAdmin ? 'minus' : 'plus'}"></i> 
+                                                ${user.isAdmin ? 'Remove Admin' : 'Make Admin'}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+
+                    document.getElementById('users-content').innerHTML = content;
+                } catch (error) {
+                    console.error('Users load error:', error);
+                    document.getElementById('users-content').innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Failed to load users. Please try again.
+                        </div>
+                    `;
+                }
+            }
+
+            async toggleUserAdmin(userId, makeAdmin) {
+                const action = makeAdmin ? 'grant admin privileges to' : 'remove admin privileges from';
+                if (!confirm(`Are you sure you want to ${action} this user?`)) {
+                    return;
+                }
+
+                try {
+                    const response = await this.apiClient.put(`/admin/users/${userId}/admin-status`, {
+                        isAdmin: makeAdmin
+                    });
+                    
+                    if (response.success) {
+                        this.notificationManager.show(response.data.message, 'success');
+                        await this.loadUsers();
+                    }
+                } catch (error) {
+                    console.error('User admin toggle error:', error);
+                    this.notificationManager.show('Failed to update user privileges', 'error');
+                }
+            }
+
+            async viewUserDetails(userId) {
+                try {
+                    const response = await this.apiClient.get(`/admin/users/${userId}`);
+                    const { user, orders, orderCount, totalSpent } = response.data;
+
+                    const ordersList = orders.length > 0 ? orders.map(order => `
+                        <tr>
+                            <td>#${order.id}</td>
+                            <td>$${order.totalAmount.toFixed(2)}</td>
+                            <td>${order.status}</td>
+                            <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                        </tr>
+                    `).join('') : '<tr><td colspan="4" style="text-align: center;">No orders found</td></tr>';
+
+                    const content = `
+                        <div style="margin-bottom: 2rem;">
+                            <h3 style="color: var(--neon-blue);">${user.firstName} ${user.lastName}</h3>
+                            <p><strong>Email:</strong> ${user.email}</p>
+                            <p><strong>Phone:</strong> ${user.phone || 'N/A'}</p>
+                            <p><strong>Role:</strong> ${user.isAdmin ? 'Administrator' : 'Customer'}</p>
+                            <p><strong>Member Since:</strong> ${new Date(user.createdAt).toLocaleDateString()}</p>
+                        </div>
+
+                        <div class="dashboard-stats" style="margin-bottom: 2rem;">
+                            <div class="stat-card">
+                                <div class="stat-value">${orderCount}</div>
+                                <div class="stat-label">Total Orders</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">$${totalSpent.toFixed(2)}</div>
+                                <div class="stat-label">Total Spent</div>
+                            </div>
+                        </div>
+
+                        <h4 style="color: var(--neon-blue); margin-bottom: 1rem;">Order History</h4>
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${ordersList}
+                            </tbody>
+                        </table>
+                    `;
+
+                    // Show in a modal or replace content
+                    document.getElementById('users-content').innerHTML = `
+                        <div style="margin-bottom: 1rem;">
+                            <button class="nav-button" onclick="adminManager.loadUsers()">
+                                <i class="fas fa-arrow-left"></i> Back to Users
+                            </button>
+                        </div>
+                        ${content}
+                    `;
+                } catch (error) {
+                    console.error('User details error:', error);
+                    this.notificationManager.show('Failed to load user details', 'error');
+                }
+            }
+        }
+
+        // Global functions
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.admin-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load section data
+            switch(sectionName) {
+                case 'dashboard':
+                    adminManager.loadDashboard();
+                    break;
+                case 'inventory':
+                    adminManager.loadInventory();
+                    break;
+                case 'products':
+                    adminManager.loadProducts();
+                    break;
+                case 'users':
+                    adminManager.loadUsers();
+                    break;
+                case 'alerts':
+                    adminManager.loadAlerts();
+                    break;
+                case 'analytics':
+                    adminManager.loadAnalytics();
+                    break;
+            }
+        }
+
+        function showBulkUpdateModal() {
+            document.getElementById('bulkUpdateModal').style.display = 'flex';
+        }
+
+        function closeBulkUpdateModal() {
+            document.getElementById('bulkUpdateModal').style.display = 'none';
+            document.getElementById('bulkUpdateText').value = '';
+        }
+
+        function showProductModal() {
+            // Reset form for new product
+            document.getElementById('productModalTitle').textContent = 'Add Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('productActive').checked = true;
+            document.getElementById('productModal').style.display = 'flex';
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').style.display = 'none';
+            document.getElementById('productForm').reset();
+        }
+
+        async function processBulkUpdate() {
+            const text = document.getElementById('bulkUpdateText').value.trim();
+            if (!text) {
+                adminManager.notificationManager.show('Please enter update data', 'error');
+                return;
+            }
+
+            try {
+                const lines = text.split('\n').filter(line => line.trim());
+                const updates = lines.map(line => {
+                    const [productId, quantity] = line.split(',').map(s => s.trim());
+                    return {
+                        productId: parseInt(productId),
+                        quantity: parseInt(quantity)
+                    };
+                });
+
+                // Validate updates
+                for (const update of updates) {
+                    if (isNaN(update.productId) || isNaN(update.quantity) || update.quantity < 0) {
+                        throw new Error('Invalid data format. Use: productId,quantity');
+                    }
+                }
+
+                const response = await adminManager.apiClient.put('/admin/inventory/bulk-update', {
+                    updates
+                });
+
+                if (response.success) {
+                    const { successful, failed } = response.data.summary;
+                    adminManager.notificationManager.show(
+                        `Bulk update completed: ${successful} successful, ${failed} failed`, 
+                        failed > 0 ? 'warning' : 'success'
+                    );
+                    closeBulkUpdateModal();
+                    await adminManager.loadInventory();
+                    await adminManager.loadDashboard();
+                }
+            } catch (error) {
+                console.error('Bulk update error:', error);
+                adminManager.notificationManager.show(
+                    error.message || 'Failed to process bulk update', 
+                    'error'
+                );
+            }
+        }
+
+        // Product form submission
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const productId = formData.get('productId');
+            const isEdit = Boolean(productId);
+            
+            try {
+                let response;
+                const headers = adminManager.apiClient.getHeaders();
+                delete headers['Content-Type']; // Let browser set it for FormData
+                
+                const config = {
+                    method: isEdit ? 'PUT' : 'POST',
+                    body: formData,
+                    headers
+                };
+                
+                const endpoint = isEdit ? `/admin/products/${productId}` : '/admin/products';
+                response = await adminManager.apiClient.request(endpoint, config);
+                
+                if (response.success) {
+                    adminManager.notificationManager.show(response.data.message, 'success');
+                    closeProductModal();
+                    await adminManager.loadProducts();
+                }
+            } catch (error) {
+                console.error('Product save error:', error);
+                adminManager.notificationManager.show(
+                    error.message || 'Failed to save product', 
+                    'error'
+                );
+            }
+        });
+
+        // Initialize admin manager
+        const adminManager = new AdminManager();
+    </script>
+</body>
+</html>
