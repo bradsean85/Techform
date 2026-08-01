@@ -1,5 +1,5 @@
 # Techform
-a webstore
+
 Techform - Ecommerce Platform
 
 A futuristic ecommerce platform specializing in cyberpunk-themed tech gadgets and cybernetic enhancements, featuring a dark, neon-lit aesthetic that immerses users in a dystopian shopping experience.
@@ -77,53 +77,31 @@ ES6 Classes: Modular component system with event-driven architecture
 Custom CSS: Editorial design system in styles.css — warm off-white canvas, Space Grotesk display
 type over Inter, gradient accents, scroll-reveal motion (js/SiteMotion.js), and full-bleed
 imagery. Shared by the storefront, the seller portal, and the admin dashboard.
-📦 Installation
+
+# Installation
 Prerequisites
 Node.js (v16.0.0 or higher)
 npm (comes with Node.js)
+
 Setup
-1.
-Clone the repository
-Bash
+git clone https://github.com/yourusername/techform.git
+cd techform
 
-
-
-Run
-git clone https://github.com/yourusername/techform.gitcd techform
-1.
 Install dependencies
-Bash
-
-
-
-Run
 npm install
-1.
+
 Set up environment variables
-Bash
+cp .env.example .env
+Edit .env with your configuration
 
-
-
-Run
-cp .env.example .env# Edit .env with your configuration
-1.
 Set up the database
-Bash
-
-
-
-Run
 npm run db:setup
-1.
+
 Start the development server
-Bash
-
-
-
-Run
 npm run dev
-1.
+
 Visit http://localhost:3000 in your browser
+
 🚀 Usage
 Available Scripts
 npm start - Start the production server
@@ -139,7 +117,7 @@ PlainText
 
 
 
-├── backend/               # Backend code│   ├── config/           # Configuration files│   ├── database/         # Database schema, migrations, seeds│   ├── middleware/       # Express middleware│   ├── models/           # Data models│   ├── routes/           # API route handlers│   ├── tests/            # Backend tests│   ├── utils/            # Utility functions│   └── server.js         # Main application entry├── docs/                 # Documentation├── js/                   # Frontend JavaScript modules│   ├── ApiClient.js      # API communication│   ├── CartManager.js    # Shopping cart operations│   ├── CheckoutManager.js # Checkout process│   ├── EnhancedCartModal.js # Cart UI│   ├── NotificationManager.js # User notifications│   ├── ProductManager.js # Product display and search│   └── UserManager.js    # Authentication and user profile├── tests/                # Frontend tests├── uploads/              # Uploaded files├── admin.html           # Comprehensive admin dashboard interface├── index.html           # Main HTML file├── script.js            # Main JavaScript file└── styles.css           # Main CSS file
+├── backend/               # Backend code│   ├── config/           # Configuration files│   ├── database/         # Database schema, migrations, seeds│   ├── middleware/       # Express middleware│   ├── models/           # Data models (incl. Merchant, ProductSubmission)│   ├── routes/           # API route handlers (incl. merchants)│   ├── tests/            # Backend tests│   ├── utils/            # Utility functions│   └── server.js         # Main application entry├── docs/                 # Documentation├── js/                   # Frontend JavaScript modules│   ├── ApiClient.js      # API communication│   ├── CartManager.js    # Shopping cart operations│   ├── CheckoutManager.js # Checkout process│   ├── EnhancedCartModal.js # Cart UI│   ├── MerchantPortal.js # Seller portal and submissions│   ├── NotificationManager.js # User notifications│   ├── ProductManager.js # Product display and search│   ├── SiteMotion.js     # Scroll reveals and header behaviour│   └── UserManager.js    # Authentication and user profile├── tests/                # Frontend tests├── uploads/              # Uploaded files (products/, submissions/)├── admin.html           # Comprehensive admin dashboard interface├── index.html           # Main HTML file├── sell.html            # Merchant seller portal├── script.js            # Main JavaScript file└── styles.css           # Main CSS file
 📊 Database Schema
 The application uses SQLite with the following main tables:
 
@@ -197,8 +175,10 @@ User Profile Management: Comprehensive user account interface
 2.
 Payment Integration: Stripe/PayPal integration
 3.
-Shipping Integration: Real-time shipping rates and tracking
+Seller Payouts: Revenue splits and payout scheduling for merchants
 4.
-Product Reviews: User ratings and review system
+Shipping Integration: Real-time shipping rates and tracking
 5.
+Product Reviews: User ratings and review system
+6.
 Advanced Search: AI-powered product recommendations
