@@ -6,6 +6,8 @@ const fs = require('fs').promises;
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 const User = require('../models/User');
+const Merchant = require('../models/Merchant');
+const ProductSubmission = require('../models/ProductSubmission');
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
 const { validateQuantity, validateRequired } = require('../utils/validation');
 
@@ -1059,6 +1061,302 @@ router.get('/users/:id', authenticateToken, requireAdmin, async (req, res) => {
       error: {
         code: 'USER_DETAILS_FETCH_FAILED',
         message: 'Failed to fetch user details'
+      }
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Marketplace: merchant accounts and product submission review
+// ---------------------------------------------------------------------------
+
+// Get the submission review queue
+router.get('/submissions', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const { status, search, limit } = req.query;
+
+    const submissions = await ProductSubmission.findAll({
+      status: status || undefined,
+      search: search || undefined,
+      limit: limit || undefined
+    });
+
+    const summary = await ProductSubmission.getQueueSummary();
+
+    res.json({
+      success: true,
+      data: {
+        submissions: submissions.map(submission => submission.toJSON()),
+        summary
+      }
+    });
+
+  } catch (error) {
+    console.error('Submission queue error:', error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: 'SUBMISSION_QUEUE_FAILED',
+        message: 'Failed to load submission queue'
+      }
+    });
+  }
+});
+
+// Get a single submission
+router.get('/submissions/:id', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const submission = await ProductSubmission.findById(parseInt(req.params.id));
+
+    if (!submission) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          code: 'SUBMISSION_NOT_FOUND',
+          message: 'Submission not found'
+        }
+      });
+    }
+
+    res.json({
+      success: true,
+      data: { submission: submission.toJSON() }
+    });
+
+  } catch (error) {
+    console.error('Submission fetch error:', error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: 'SUBMISSION_FETCH_FAILED',
+        message: 'Failed to load submission'
+      }
+    });
+  }
+});
+
+// Approve a submission and publish it to the live catalogue
+router.put('/submissions/:id/approve', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const { notes, icon } = req.body;
+    const submission = await ProductSubmission.findById(parseInt(req.params.id));
+
+    if (!submission) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          code: 'SUBMISSION_NOT_FOUND',
+          message: 'Submission not found'
+        }
+      });
+    }
+
+    if (submission.status === 'approved') {
+      return res.status(409).json({
+        success: false,
+        error: {
+          code: 'ALREADY_APPROVED',
+          message: 'This submission has already been published'
+        }
+      });
+    }
+
+    // Publish as a live product owned by the submitting merchant
+    const product = await Product.create({
+      name: submission.name,
+      description: submission.description,
+      price: submission.price,
+      category: submission.category,
+      icon: icon || 'fas fa-cube',
+      images: JSON.stringify(submission.getImages()),
+      specifications: JSON.stringify(submission.getSpecifications()),
+      inventory: submission.inventory || 0,
+      isActive: true,
+      merchantId: submission.merchantId
+    });
+
+    await submission.review({
+      status: 'approved',
+      reviewerId: req.user.id,
+      notes: notes || null,
+      productId: product.id
+    });
+
+    // A merchant's first approved listing confirms the account
+    const merchant = await Merchant.findById(submission.merchantId);
+    if (merchant && merchant.status === 'pending') {
+      await merchant.setStatus('approved');
+    }
+
+    res.json({
+      success: true,
+      data: {
+        submission: (await ProductSubmission.findById(submission.id)).toJSON(),
+        product: product.toJSON(),
+        message: `${product.name} is now live in the store`
+      }
+    });
+
+  } catch (error) {
+    console.error('Submission approval error:', error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: 'SUBMISSION_APPROVAL_FAILED',
+        message: 'Failed to approve submission'
+      }
+    });
+  }
+});
+
+// Reject a submission with feedback for the merchant
+router.put('/submissions/:id/reject', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const { notes } = req.body;
+
+    if (!validateRequired(notes)) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'NOTES_REQUIRED',
+          message: 'Please explain why the submission was rejected so the seller can fix it'
+        }
+      });
+    }
+
+    const submission = await ProductSubmission.findById(parseInt(req.params.id));
+
+    if (!submission) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          code: 'SUBMISSION_NOT_FOUND',
+          message: 'Submission not found'
+        }
+      });
+    }
+
+    if (submission.status === 'approved') {
+      return res.status(409).json({
+        success: false,
+        error: {
+          code: 'ALREADY_APPROVED',
+          message: 'This submission is already live. Deactivate the product instead.'
+        }
+      });
+    }
+
+    await submission.review({
+      status: 'rejected',
+      reviewerId: req.user.id,
+      notes: String(notes).trim()
+    });
+
+    res.json({
+      success: true,
+      data: {
+        submission: (await ProductSubmission.findById(submission.id)).toJSON(),
+        message: 'Submission rejected and feedback sent to the seller'
+      }
+    });
+
+  } catch (error) {
+    console.error('Submission rejection error:', error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: 'SUBMISSION_REJECTION_FAILED',
+        message: 'Failed to reject submission'
+      }
+    });
+  }
+});
+
+// List merchant accounts
+router.get('/merchants', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const { status, search } = req.query;
+
+    const merchants = await Merchant.findAll({
+      status: status || undefined,
+      search: search || undefined
+    });
+
+    const merchantsWithStats = await Promise.all(
+      merchants.map(async (merchant) => ({
+        ...merchant.toJSON(),
+        stats: await merchant.getStats()
+      }))
+    );
+
+    res.json({
+      success: true,
+      data: {
+        merchants: merchantsWithStats,
+        summary: {
+          total: merchants.length,
+          pending: merchants.filter(m => m.status === 'pending').length,
+          approved: merchants.filter(m => m.status === 'approved').length,
+          suspended: merchants.filter(m => m.status === 'suspended').length
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error('Merchant list error:', error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: 'MERCHANT_LIST_FAILED',
+        message: 'Failed to load merchants'
+      }
+    });
+  }
+});
+
+// Approve, suspend, or reset a merchant account
+router.put('/merchants/:id/status', authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    if (!Merchant.VALID_STATUSES.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'INVALID_STATUS',
+          message: `Status must be one of: ${Merchant.VALID_STATUSES.join(', ')}`
+        }
+      });
+    }
+
+    const merchant = await Merchant.findById(parseInt(req.params.id));
+    if (!merchant) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          code: 'MERCHANT_NOT_FOUND',
+          message: 'Merchant not found'
+        }
+      });
+    }
+
+    await merchant.setStatus(status);
+
+    res.json({
+      success: true,
+      data: {
+        merchant: merchant.toJSON(),
+        message: `${merchant.businessName} is now ${status}`
+      }
+    });
+
+  } catch (error) {
+    console.error('Merchant status error:', error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: 'MERCHANT_STATUS_FAILED',
+        message: 'Failed to update merchant status'
       }
     });
   }

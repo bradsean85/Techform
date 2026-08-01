@@ -90,6 +90,45 @@ CREATE TABLE IF NOT EXISTS order_items (
   FOREIGN KEY (product_id) REFERENCES products(id)
 );
 
+-- Merchants table (sellers who list products on the marketplace)
+CREATE TABLE IF NOT EXISTS merchants (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL UNIQUE,
+  business_name TEXT NOT NULL,
+  contact_email TEXT NOT NULL,
+  contact_phone TEXT,
+  website TEXT,
+  description TEXT,
+  status TEXT DEFAULT 'pending', -- pending | approved | suspended
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Product submissions table (merchant listings awaiting review)
+CREATE TABLE IF NOT EXISTS product_submissions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  merchant_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  category TEXT NOT NULL,
+  inventory INTEGER DEFAULT 0,
+  sku TEXT,
+  images TEXT, -- JSON array of uploaded image paths
+  specifications TEXT, -- JSON object of product specs
+  status TEXT DEFAULT 'pending', -- pending | approved | rejected
+  review_notes TEXT,
+  reviewed_by INTEGER,
+  reviewed_at DATETIME,
+  product_id INTEGER, -- populated once approved and published
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (merchant_id) REFERENCES merchants(id) ON DELETE CASCADE,
+  FOREIGN KEY (reviewed_by) REFERENCES users(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
 -- Indexes for better performance
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
@@ -98,3 +137,7 @@ CREATE INDEX IF NOT EXISTS idx_carts_user_id ON carts(user_id);
 CREATE INDEX IF NOT EXISTS idx_carts_session_id ON carts(session_id);
 CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_merchants_user_id ON merchants(user_id);
+CREATE INDEX IF NOT EXISTS idx_merchants_status ON merchants(status);
+CREATE INDEX IF NOT EXISTS idx_submissions_merchant_id ON product_submissions(merchant_id);
+CREATE INDEX IF NOT EXISTS idx_submissions_status ON product_submissions(status);

@@ -7,6 +7,7 @@ const productRoutes = require('./products');
 const cartRoutes = require('./cart');
 const orderRoutes = require('./orders');
 const adminRoutes = require('./admin');
+const merchantRoutes = require('./merchants');
 
 // Health check endpoint
 router.get('/health', (req, res) => {
@@ -23,5 +24,6 @@ router.use('/products', productRoutes);
 router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
 router.use('/admin', adminRoutes);
+router.use('/merchants', merchantRoutes);
 
 module.exports = router;

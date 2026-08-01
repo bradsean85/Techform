@@ -485,9 +485,6 @@ class CartManager {
       alert(message);
     }
   }
-    
-    return { isValid: true, issues: [] };
-  }
 }
 
 // Export for use in other modules

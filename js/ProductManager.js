@@ -49,17 +49,7 @@ class ProductManager {
     this.searchInput.type = 'text';
     this.searchInput.placeholder = 'Search products...';
     this.searchInput.className = 'search-input';
-    this.searchInput.style.cssText = `
-      background: var(--dark-bg);
-      border: 1px solid var(--neon-cyan);
-      color: white;
-      padding: 8px 12px;
-      margin-right: 10px;
-      border-radius: 0;
-      font-family: 'Rajdhani', sans-serif;
-      box-shadow: 0 0 10px var(--neon-cyan);
-      transition: all 0.3s ease;
-    `;
+    this.searchInput.setAttribute('aria-label', 'Search products');
 
     // Add event listeners
     this.searchInput.addEventListener('input', (e) => {
@@ -101,65 +91,49 @@ class ProductManager {
   setupFilterUI() {
     // Create filter container if it doesn't exist
     const productsSection = document.getElementById('products');
+    if (!productsSection) return;
+
     const container = productsSection.querySelector('.container');
-    
+
     if (!this.filterContainer) {
       this.filterContainer = document.createElement('div');
       this.filterContainer.className = 'filter-container';
-      this.filterContainer.style.cssText = `
-        display: flex;
-        justify-content: center;
-        gap: 1rem;
-        margin-bottom: 2rem;
-        flex-wrap: wrap;
-      `;
-      
+      this.filterContainer.setAttribute('role', 'group');
+      this.filterContainer.setAttribute('aria-label', 'Filter products by category');
+
       container.insertBefore(this.filterContainer, this.productGrid);
       this.createFilterButtons();
     }
   }
 
-  // Create filter buttons
+  // Build the category filters from the categories actually in the catalogue
   createFilterButtons() {
-    const categories = ['All', 'Neural', 'Biometric', 'Quantum', 'Holo', 'Tactile', 'Wireless'];
-    
+    if (!this.filterContainer) return;
+
+    const fromProducts = [...new Set(
+      this.products.map(product => (product.category || '').toLowerCase()).filter(Boolean)
+    )].sort();
+
+    const categories = ['all', ...fromProducts];
+    const activeCategory = this.currentFilters.category || 'all';
+
+    this.filterContainer.innerHTML = '';
+
     categories.forEach(category => {
       const button = document.createElement('button');
-      button.textContent = category;
+      button.type = 'button';
+      button.textContent = category === 'all'
+        ? 'All products'
+        : category.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
       button.className = 'filter-button';
-      button.dataset.category = category.toLowerCase();
-      
-      button.style.cssText = `
-        background: ${category === 'All' ? 'var(--neon-cyan)' : 'transparent'};
-        border: 1px solid var(--neon-cyan);
-        color: ${category === 'All' ? 'var(--dark-bg)' : 'var(--neon-cyan)'};
-        padding: 8px 16px;
-        font-family: 'Rajdhani', sans-serif;
-        font-weight: 500;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        letter-spacing: 1px;
-      `;
+      button.dataset.category = category;
+
+      if (category === activeCategory) {
+        button.classList.add('active');
+      }
 
       button.addEventListener('click', () => {
-        this.setActiveFilter(button, category.toLowerCase());
-      });
-
-      button.addEventListener('mouseenter', () => {
-        if (!button.classList.contains('active')) {
-          button.style.background = 'var(--neon-cyan)';
-          button.style.color = 'var(--dark-bg)';
-          button.style.boxShadow = '0 0 15px var(--neon-cyan)';
-        }
-      });
-
-      button.addEventListener('mouseleave', () => {
-        if (!button.classList.contains('active')) {
-          button.style.background = 'transparent';
-          button.style.color = 'var(--neon-cyan)';
-          button.style.boxShadow = 'none';
-        }
+        this.setActiveFilter(button, category);
       });
 
       this.filterContainer.appendChild(button);
@@ -168,22 +142,57 @@ class ProductManager {
 
   // Set active filter
   setActiveFilter(activeButton, category) {
-    // Update button states
     this.filterContainer.querySelectorAll('.filter-button').forEach(btn => {
       btn.classList.remove('active');
-      btn.style.background = 'transparent';
-      btn.style.color = 'var(--neon-cyan)';
-      btn.style.boxShadow = 'none';
     });
 
     activeButton.classList.add('active');
-    activeButton.style.background = 'var(--neon-cyan)';
-    activeButton.style.color = 'var(--dark-bg)';
-    activeButton.style.boxShadow = '0 0 15px var(--neon-cyan)';
 
     // Apply filter
     this.currentFilters.category = category === 'all' ? null : category;
     this.applyFilters();
+  }
+
+  // Escape user-supplied values before they reach innerHTML.
+  // Product copy comes from third-party merchants, so it is never trusted.
+  escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // First uploaded image for a product, if it has one
+  getPrimaryImage(product) {
+    const images = Array.isArray(product.images) ? product.images : [];
+    return images.length > 0 ? images[0] : null;
+  }
+
+  // Visual shown when a product has no usable photograph.
+  // Catalogue entries store either a Font Awesome class or a bare emoji.
+  iconMarkup(product) {
+    const icon = (product.icon || '').trim();
+    if (/^fa[a-z]?\s/.test(icon)) {
+      return `<i class="${this.escapeHtml(icon)}"></i>`;
+    }
+    if (icon) {
+      return `<span class="product-emoji">${this.escapeHtml(icon)}</span>`;
+    }
+    return '<i class="fas fa-cube"></i>';
+  }
+
+  // Fall back to the icon if the product photo fails to load
+  watchImage(scope, product) {
+    const img = scope.querySelector('img');
+    if (!img) return;
+
+    img.addEventListener('error', () => {
+      img.insertAdjacentHTML('afterend', this.iconMarkup(product));
+      img.remove();
+    }, { once: true });
   }
 
   // Load products from API or fallback data
@@ -194,11 +203,14 @@ class ProductManager {
       // Try to load from API first
       if (this.apiClient) {
         const response = await this.apiClient.get('/products', { params: filters });
-        if (response.success) {
-          this.products = response.data;
-        } else {
+        if (!response.success) {
           throw new Error('API request failed');
         }
+
+        // The API wraps the collection as { data: { products, pagination } };
+        // older builds returned the array directly, so accept both.
+        const payload = response.data;
+        this.products = Array.isArray(payload) ? payload : (payload.products || []);
       } else {
         throw new Error('No API client available');
       }
@@ -209,6 +221,7 @@ class ProductManager {
     }
     
     this.filteredProducts = [...this.products];
+    this.createFilterButtons();
     this.renderProducts();
     this.showLoading(false);
   }
@@ -351,27 +364,38 @@ class ProductManager {
 
     const isOutOfStock = product.inventory <= 0;
     const isLowStock = product.inventory > 0 && product.inventory <= 5;
+    const image = this.getPrimaryImage(product);
+    const name = this.escapeHtml(product.name);
 
     card.innerHTML = `
       <div class="product-image">
-        <i class="${product.icon}"></i>
-        ${isOutOfStock ? '<div class="stock-overlay">OUT OF STOCK</div>' : ''}
-        ${isLowStock ? '<div class="stock-indicator">LOW STOCK</div>' : ''}
+        ${image
+          ? `<img src="${this.escapeHtml(image)}" alt="${name}" loading="lazy">`
+          : this.iconMarkup(product)}
+        ${isOutOfStock ? '<div class="stock-overlay">Out of stock</div>' : ''}
+        ${isLowStock ? '<div class="stock-indicator">Low stock</div>' : ''}
       </div>
-      <h3>${product.name}</h3>
-      <p>${product.description}</p>
-      <div class="product-price">$${product.price.toFixed(2)}</div>
+      <h3>${name}</h3>
+      <p>${this.escapeHtml(product.description)}</p>
+      <div class="product-meta">
+        <span class="product-price">$${Number(product.price).toFixed(2)}</span>
+        ${product.merchantName
+          ? `<span class="product-seller">by <strong>${this.escapeHtml(product.merchantName)}</strong></span>`
+          : ''}
+      </div>
       <div class="product-actions">
-        <button class="add-to-cart touch-friendly" 
+        <button class="add-to-cart touch-friendly"
                 onclick="window.productManager.addToCart(${product.id})"
                 ${isOutOfStock ? 'disabled' : ''}>
-          ${isOutOfStock ? 'OUT OF STOCK' : 'Add to Cart'}
+          <span>${isOutOfStock ? 'Out of stock' : 'Add to cart'}</span>
         </button>
         <button class="view-details touch-friendly" onclick="window.productManager.showProductDetails(${product.id})">
-          View Details
+          Details
         </button>
       </div>
     `;
+
+    this.watchImage(card.querySelector('.product-image'), product);
 
     // Add click handler for card
     card.addEventListener('click', (e) => {
@@ -462,206 +486,82 @@ class ProductManager {
       existingModal.remove();
     }
 
+    const image = this.getPrimaryImage(product);
+    const name = this.escapeHtml(product.name);
+    const isOutOfStock = product.inventory <= 0;
+    const specs = product.specifications && typeof product.specifications === 'object'
+      ? Object.entries(product.specifications)
+      : [];
+
     const modal = document.createElement('div');
-    modal.className = 'product-modal';
+    modal.className = 'product-modal modal-overlay';
     modal.innerHTML = `
-      <div class="modal-overlay"></div>
       <div class="modal-content">
-        <button class="modal-close">&times;</button>
+        <div class="modal-header">
+          <h2>${name}</h2>
+          <button class="modal-close" aria-label="Close">&times;</button>
+        </div>
         <div class="modal-body">
           <div class="modal-image">
-            <i class="${product.icon}"></i>
+            ${image
+              ? `<img src="${this.escapeHtml(image)}" alt="${name}">`
+              : this.iconMarkup(product)}
           </div>
+          <div class="modal-price">$${Number(product.price).toFixed(2)}</div>
+          ${product.merchantName
+            ? `<p class="product-seller">Sold by <strong>${this.escapeHtml(product.merchantName)}</strong></p>`
+            : ''}
+          <p class="modal-description">${this.escapeHtml(product.description)}</p>
           <div class="modal-details">
-            <h2>${product.name}</h2>
-            <p class="modal-description">${product.description}</p>
-            <div class="modal-price">$${product.price.toFixed(2)}</div>
-            <div class="modal-stock">
-              Stock: <span class="${product.inventory <= 5 ? 'low-stock' : ''}">${product.inventory} units</span>
+            <div class="info-row">
+              <span>Availability</span>
+              <span class="modal-stock">
+                <span class="inventory-status ${isOutOfStock ? 'out-of-stock' : product.inventory <= 5 ? 'low-stock' : 'in-stock'}">
+                  ${isOutOfStock ? 'Out of stock' : `${product.inventory} in stock`}
+                </span>
+              </span>
             </div>
-            <div class="modal-actions">
-              <button class="modal-add-to-cart" 
-                      onclick="window.productManager.addToCart(${product.id})"
-                      ${product.inventory <= 0 ? 'disabled' : ''}>
-                ${product.inventory <= 0 ? 'OUT OF STOCK' : 'Add to Cart'}
-              </button>
-            </div>
+            ${product.category ? `
+              <div class="info-row">
+                <span>Category</span>
+                <span>${this.escapeHtml(product.category)}</span>
+              </div>` : ''}
+            ${specs.map(([key, value]) => `
+              <div class="info-row">
+                <span>${this.escapeHtml(key)}</span>
+                <span>${this.escapeHtml(value)}</span>
+              </div>`).join('')}
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary btn-block"
+                    onclick="window.productManager.addToCart(${product.id})"
+                    ${isOutOfStock ? 'disabled' : ''}>
+              <span>${isOutOfStock ? 'Out of stock' : 'Add to cart'}</span>
+            </button>
           </div>
         </div>
       </div>
     `;
 
-    // Add modal styles
-    this.addModalStyles();
+    // Close on button, backdrop click, or Escape
+    const close = () => {
+      modal.remove();
+      document.removeEventListener('keydown', onKeydown);
+    };
 
-    // Add event listeners
-    const closeBtn = modal.querySelector('.modal-close');
-    const overlay = modal.querySelector('.modal-overlay');
-    
-    closeBtn.addEventListener('click', () => modal.remove());
-    overlay.addEventListener('click', () => modal.remove());
-    
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') modal.remove();
+    const onKeydown = (e) => {
+      if (e.key === 'Escape') close();
+    };
+
+    this.watchImage(modal.querySelector('.modal-image'), product);
+
+    modal.querySelector('.modal-close').addEventListener('click', close);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) close();
     });
+    document.addEventListener('keydown', onKeydown);
 
     document.body.appendChild(modal);
-  }
-
-  // Add modal styles
-  addModalStyles() {
-    if (document.querySelector('#product-modal-styles')) return;
-
-    const styles = document.createElement('style');
-    styles.id = 'product-modal-styles';
-    styles.textContent = `
-      .product-modal {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 10000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .modal-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.8);
-        backdrop-filter: blur(5px);
-      }
-
-      .modal-content {
-        position: relative;
-        background: linear-gradient(145deg, var(--darker-bg), var(--dark-bg));
-        border: 2px solid var(--neon-cyan);
-        max-width: 600px;
-        width: 90%;
-        max-height: 80vh;
-        overflow-y: auto;
-        box-shadow: 0 0 50px var(--neon-cyan);
-      }
-
-      .modal-close {
-        position: absolute;
-        top: 15px;
-        right: 20px;
-        background: none;
-        border: none;
-        color: var(--neon-pink);
-        font-size: 2rem;
-        cursor: pointer;
-        z-index: 1;
-        transition: all 0.3s ease;
-      }
-
-      .modal-close:hover {
-        color: var(--neon-red);
-        text-shadow: 0 0 10px var(--neon-red);
-        transform: scale(1.2);
-      }
-
-      .modal-body {
-        padding: 2rem;
-        display: flex;
-        gap: 2rem;
-        flex-direction: column;
-      }
-
-      .modal-image {
-        width: 100%;
-        height: 200px;
-        background: linear-gradient(45deg, var(--dark-bg), var(--darker-bg));
-        border: 2px solid var(--neon-orange);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 5rem;
-        color: var(--neon-orange);
-        text-shadow: 0 0 20px var(--neon-orange);
-      }
-
-      .modal-details h2 {
-        color: var(--neon-cyan);
-        font-family: 'Orbitron', monospace;
-        font-size: 1.8rem;
-        margin-bottom: 1rem;
-        text-shadow: 0 0 10px var(--neon-cyan);
-      }
-
-      .modal-description {
-        color: #ccc;
-        line-height: 1.6;
-        margin-bottom: 1.5rem;
-        font-size: 1.1rem;
-      }
-
-      .modal-price {
-        font-size: 2rem;
-        font-weight: bold;
-        font-family: 'Orbitron', monospace;
-        color: var(--neon-pink);
-        margin-bottom: 1rem;
-        text-shadow: 0 0 15px var(--neon-pink);
-      }
-
-      .modal-stock {
-        color: #ccc;
-        margin-bottom: 2rem;
-        font-size: 1.1rem;
-      }
-
-      .modal-stock .low-stock {
-        color: var(--neon-red);
-        font-weight: bold;
-      }
-
-      .modal-add-to-cart {
-        background: linear-gradient(45deg, var(--neon-red), var(--neon-orange));
-        color: white;
-        border: 2px solid var(--neon-red);
-        padding: 15px 30px;
-        font-family: 'Rajdhani', sans-serif;
-        font-weight: 600;
-        font-size: 1.2rem;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 0 15px rgba(255, 61, 0, 0.3);
-        width: 100%;
-      }
-
-      .modal-add-to-cart:hover:not(:disabled) {
-        transform: translateY(-2px);
-        border-color: var(--neon-cyan);
-        box-shadow: 0 5px 25px var(--neon-red);
-      }
-
-      .modal-add-to-cart:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-
-      @media (min-width: 768px) {
-        .modal-body {
-          flex-direction: row;
-        }
-
-        .modal-image {
-          width: 250px;
-          flex-shrink: 0;
-        }
-      }
-    `;
-
-    document.head.appendChild(styles);
   }
 
   // Show loading state
@@ -675,93 +575,16 @@ class ProductManager {
           <p>Loading products...</p>
         </div>
       `;
-      this.addLoadingStyles();
     }
   }
 
-  // Add loading styles
-  addLoadingStyles() {
-    if (document.querySelector('#loading-styles')) return;
-
-    const styles = document.createElement('style');
-    styles.id = 'loading-styles';
-    styles.textContent = `
-      .loading-container {
-        grid-column: 1 / -1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 4rem;
-        color: var(--neon-cyan);
-      }
-
-      .loading-spinner {
-        width: 50px;
-        height: 50px;
-        border: 3px solid transparent;
-        border-top: 3px solid var(--neon-cyan);
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        margin-bottom: 1rem;
-      }
-
-      @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-    `;
-
-    document.head.appendChild(styles);
-  }
-
-  // Show notification
+  // Show notification through the shared manager when one is available
   showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
-    notification.textContent = message;
-
-    const color = type === 'error' ? 'var(--neon-red)' : 
-                  type === 'success' ? 'var(--neon-cyan)' : 'var(--neon-orange)';
-
-    notification.style.cssText = `
-      position: fixed;
-      top: 100px;
-      right: 20px;
-      background: var(--dark-bg);
-      border: 1px solid ${color};
-      color: ${color};
-      padding: 15px 20px;
-      z-index: 9999;
-      font-family: 'Rajdhani', sans-serif;
-      font-weight: 500;
-      box-shadow: 0 0 20px ${color};
-      animation: slideIn 0.3s ease;
-    `;
-
-    document.body.appendChild(notification);
-
-    setTimeout(() => {
-      notification.style.animation = 'slideOut 0.3s ease';
-      setTimeout(() => notification.remove(), 300);
-    }, 3000);
-
-    // Add animation styles if not present
-    if (!document.querySelector('#notification-styles')) {
-      const styles = document.createElement('style');
-      styles.id = 'notification-styles';
-      styles.textContent = `
-        @keyframes slideIn {
-          from { transform: translateX(100%); opacity: 0; }
-          to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes slideOut {
-          from { transform: translateX(0); opacity: 1; }
-          to { transform: translateX(100%); opacity: 0; }
-        }
-      `;
-      document.head.appendChild(styles);
+    if (window.notificationManager) {
+      window.notificationManager.show(message, type);
+      return;
     }
+    console.log(`[${type}] ${message}`);
   }
 
   // Get product by ID

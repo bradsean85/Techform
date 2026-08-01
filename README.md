@@ -12,6 +12,33 @@ Tech enthusiasts interested in futuristic gadgets
 Cyberpunk culture fans
 Gamers and sci-fi enthusiasts
 Early adopters of emerging technologies
+🏪 Marketplace: merchant submissions
+Merchants can sign up and sell their own products through a review workflow.
+
+Seller side (`sell.html`)
+- Apply in one form — creates both the login and the seller profile (`POST /api/merchants/apply`)
+- Submit a product with name, description, price, category, stock, SKU, optional JSON specs,
+  and up to 6 images via drag-and-drop upload (5MB each)
+- Track every submission's status, revise rejected listings (which returns them to the queue),
+  or withdraw anything that is not yet live
+- Edit the public business profile shown next to their products
+
+Admin side (`admin.html` → Submissions / Sellers)
+- Review queue with pending count badge, status filter and search
+- Full submission detail: image gallery, price, stock, SKU, specs and seller contact
+- Approve → publishes a live product credited to the seller, and confirms the seller account
+- Reject → requires written feedback, which the seller sees in their dashboard
+- Seller directory with per-seller submission and live-product counts, plus approve/suspend
+
+Data model
+- `merchants` — seller profile linked 1:1 to a user (`pending` | `approved` | `suspended`)
+- `product_submissions` — the listing under review (`pending` | `approved` | `rejected`),
+  linked to the published product once approved
+- `products.merchant_id` — attribution shown on product cards as "by <business name>"
+
+Uploaded submission images live in `uploads/submissions/` until approval; published products
+reference the same paths.
+
 ✨ Features
 Complete Ecommerce Platform: Full product catalog, cart, checkout, and order management
 Authentication System: JWT-based with complete UI (login/register modals)
@@ -47,7 +74,9 @@ bcrypt: Industry standard for password hashing
 Frontend
 Vanilla HTML/CSS/JS: No framework overhead, direct control over styling
 ES6 Classes: Modular component system with event-driven architecture
-Custom CSS: Cyberpunk-themed design system with responsive layouts
+Custom CSS: Editorial design system in styles.css — warm off-white canvas, Space Grotesk display
+type over Inter, gradient accents, scroll-reveal motion (js/SiteMotion.js), and full-bleed
+imagery. Shared by the storefront, the seller portal, and the admin dashboard.
 📦 Installation
 Prerequisites
 Node.js (v16.0.0 or higher)
@@ -127,6 +156,9 @@ The application provides a RESTful API with the following main endpoints:
 /api/products - Product catalog and search
 /api/cart - Shopping cart operations
 /api/orders - Order processing and history
+/api/merchants - Seller applications, profiles, and product submissions (multipart image upload)
+/api/admin/submissions - Submission review queue, approve and reject
+/api/admin/merchants - Seller directory and account status
 /api/admin - Complete admin dashboard with inventory, product, user management, and analytics
 /api/admin/analytics - Comprehensive business intelligence endpoints
 /api/admin/reports - Export and automated reporting system
