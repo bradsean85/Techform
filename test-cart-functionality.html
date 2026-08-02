@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart Functionality Test - NEXUS TECH</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .test-section {
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--neon-cyan);
+            background: rgba(0, 229, 255, 0.1);
+        }
+        
+        .test-section h3 {
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', monospace;
+            margin-bottom: 1rem;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .test-btn {
+            background: var(--neon-pink);
+            border: 1px solid var(--neon-pink);
+            color: white;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+        }
+        
+        .test-btn:hover {
+            background: var(--neon-red);
+            box-shadow: 0 0 15px var(--neon-red);
+        }
+        
+        .debug-info {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-orange);
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            color: var(--neon-orange);
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with working cart -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1><i class="fas fa-microchip"></i> NEXUS TECH</h1>
+            </div>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu">
+                <li><a href="#test">Test</a></li>
+                <li><a href="#debug">Debug</a></li>
+            </ul>
+            <div class="nav-icons">
+                <i class="fas fa-search" aria-label="Search"></i>
+                <i class="fas fa-shopping-cart" aria-label="Shopping cart"></i>
+                <span class="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <main style="margin-top: 100px; padding: 2rem;">
+        <div class="container">
+            <h2 style="text-align: center; color: var(--neon-cyan); font-family: 'Orbitron', monospace; margin-bottom: 2rem;">
+                Cart & Mobile Navigation Test
+            </h2>
+
+            <!-- Mobile Navigation Test -->
+            <section id="mobile-nav" class="test-section">
+                <h3>Mobile Navigation Test</h3>
+                <p style="color: #ccc; margin-bottom: 1rem;">
+                    Click the hamburger menu (☰) in the header to test mobile navigation.
+                </p>
+                <div class="test-buttons">
+                    <button class="test-btn" onclick="testMobileMenu()">Toggle Mobile Menu</button>
+                    <button class="test-btn" onclick="debugMobileNav()">Debug Mobile Nav</button>
+                </div>
+            </section>
+
+            <!-- Cart Functionality Test -->
+            <section id="cart-test" class="test-section">
+                <h3>Cart Functionality Test</h3>
+                <p style="color: #ccc; margin-bottom: 1rem;">
+                    Test adding items to cart and opening the cart modal.
+                </p>
+                <div class="test-buttons">
+                    <button class="test-btn" onclick="addTestItem1()">Add Neural Interface</button>
+                    <button class="test-btn" onclick="addTestItem2()">Add Cyber Assistant</button>
+                    <button class="test-btn" onclick="addTestItem3()">Add Quantum Processor</button>
+                    <button class="test-btn" onclick="openCart()">Open Cart Modal</button>
+                    <button class="test-btn" onclick="clearCart()">Clear Cart</button>
+                    <button class="test-btn" onclick="debugCart()">Debug Cart</button>
+                </div>
+            </section>
+
+            <!-- Debug Information -->
+            <section id="debug" class="test-section">
+                <h3>Debug Information</h3>
+                <div id="debug-output" class="debug-info">
+                    Debug information will appear here...
+                </div>
+                <div class="test-buttons">
+                    <button class="test-btn" onclick="clearDebug()">Clear Debug</button>
+                    <button class="test-btn" onclick="checkManagers()">Check Managers</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/ApiClient.js"></script>
+    <script src="js/NotificationManager.js"></script>
+    <script src="js/CartManager.js"></script>
+    <script src="js/ProductManager.js"></script>
+    <script src="js/UserManager.js"></script>
+    <script src="js/EnhancedCartModal.js"></script>
+    <script src="js/CheckoutManager.js"></script>
+    <script src="js/MobileNavigationManager.js"></script>
+    <script src="js/SwipeGestureManager.js"></script>
+    <script src="js/MobileFormOptimizer.js"></script>
+    <script src="script.js"></script>
+    <script src="debug-mobile-cart.js"></script>
+    
+    <script>
+        // Debug output function
+        function debugLog(message) {
+            const debugOutput = document.getElementById('debug-output');
+            const timestamp = new Date().toLocaleTimeString();
+            debugOutput.textContent += `[${timestamp}] ${message}\n`;
+            debugOutput.scrollTop = debugOutput.scrollHeight;
+            console.log(message);
+        }
+
+        // Test functions
+        function testMobileMenu() {
+            debugLog('Testing mobile menu toggle...');
+            if (window.mobileNavigationManager) {
+                window.mobileNavigationManager.toggleMobileMenu();
+                debugLog('Mobile menu toggled successfully');
+            } else {
+                debugLog('ERROR: mobileNavigationManager not found');
+            }
+        }
+
+        function debugMobileNav() {
+            debugLog('Debugging mobile navigation...');
+            const toggleBtn = document.querySelector('.mobile-nav-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+            
+            debugLog(`Toggle button found: ${!!toggleBtn}`);
+            debugLog(`Nav menu found: ${!!navMenu}`);
+            debugLog(`Mobile nav manager exists: ${!!window.mobileNavigationManager}`);
+            
+            if (toggleBtn) {
+                debugLog(`Toggle button classes: ${toggleBtn.className}`);
+            }
+            if (navMenu) {
+                debugLog(`Nav menu classes: ${navMenu.className}`);
+            }
+        }
+
+        function addTestItem1() {
+            debugLog('Adding Neural Interface to cart...');
+            if (window.cartManager) {
+                // Add a test item directly to cart
+                const testItem = {
+                    id: 1,
+                    name: 'Neural Interface',
+                    price: 299.99,
+                    icon: 'fas fa-microchip',
+                    description: 'Advanced neural processing unit',
+                    inventory: 10
+                };
+                
+                // Add to cart array directly for testing
+                window.cartManager.cart.push({
+                    ...testItem,
+                    quantity: 1
+                });
+                
+                // Update display
+                window.cartManager.updateCartDisplay();
+                debugLog('Neural Interface added to cart');
+            } else {
+                debugLog('ERROR: cartManager not found');
+            }
+        }
+
+        function addTestItem2() {
+            debugLog('Adding Cyber Assistant to cart...');
+            if (window.cartManager) {
+                const testItem = {
+                    id: 2,
+                    name: 'Cyber Assistant',
+                    price: 599.99,
+                    icon: 'fas fa-robot',
+                    description: 'AI-powered personal assistant',
+                    inventory: 5,
+                    quantity: 1
+                };
+                
+                window.cartManager.cart.push(testItem);
+                window.cartManager.updateCartDisplay();
+                debugLog('Cyber Assistant added to cart');
+            } else {
+                debugLog('ERROR: cartManager not found');
+            }
+        }
+
+        function addTestItem3() {
+            debugLog('Adding Quantum Processor to cart...');
+            if (window.cartManager) {
+                const testItem = {
+                    id: 3,
+                    name: 'Quantum Processor',
+                    price: 1299.99,
+                    icon: 'fas fa-cpu',
+                    description: 'Quantum computing processor',
+                    inventory: 3,
+                    quantity: 1
+                };
+                
+                window.cartManager.cart.push(testItem);
+                window.cartManager.updateCartDisplay();
+                debugLog('Quantum Processor added to cart');
+            } else {
+                debugLog('ERROR: cartManager not found');
+            }
+        }
+
+        function openCart() {
+            debugLog('Opening cart modal...');
+            if (window.enhancedCartModal) {
+                window.enhancedCartModal.show();
+                debugLog('Cart modal opened');
+            } else {
+                debugLog('ERROR: enhancedCartModal not found');
+            }
+        }
+
+        function clearCart() {
+            debugLog('Clearing cart...');
+            if (window.cartManager) {
+                window.cartManager.cart = [];
+                window.cartManager.updateCartDisplay();
+                debugLog('Cart cleared');
+            } else {
+                debugLog('ERROR: cartManager not found');
+            }
+        }
+
+        function debugCart() {
+            debugLog('Debugging cart...');
+            if (window.cartManager) {
+                const items = window.cartManager.getItems();
+                const total = window.cartManager.getTotal();
+                const itemCount = window.cartManager.getItemCount();
+                
+                debugLog(`Cart items: ${items.length}`);
+                debugLog(`Cart total: $${total.toFixed(2)}`);
+                debugLog(`Item count: ${itemCount}`);
+                debugLog(`Cart contents: ${JSON.stringify(items, null, 2)}`);
+            } else {
+                debugLog('ERROR: cartManager not found');
+            }
+        }
+
+        function clearDebug() {
+            document.getElementById('debug-output').textContent = '';
+        }
+
+        function checkManagers() {
+            debugLog('Checking all managers...');
+            debugLog(`apiClient: ${!!window.apiClient}`);
+            debugLog(`notificationManager: ${!!window.notificationManager}`);
+            debugLog(`cartManager: ${!!window.cartManager}`);
+            debugLog(`productManager: ${!!window.productManager}`);
+            debugLog(`userManager: ${!!window.userManager}`);
+            debugLog(`enhancedCartModal: ${!!window.enhancedCartModal}`);
+            debugLog(`checkoutManager: ${!!window.checkoutManager}`);
+            debugLog(`mobileNavigationManager: ${!!window.mobileNavigationManager}`);
+            debugLog(`swipeGestureManager: ${!!window.swipeGestureManager}`);
+            debugLog(`mobileFormOptimizer: ${!!window.mobileFormOptimizer}`);
+        }
+
+        // Initialize debug on load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                debugLog('Page loaded, checking initialization...');
+                checkManagers();
+            }, 1000);
+        });
+
+        // Listen for cart updates
+        window.addEventListener('cartUpdated', function(event) {
+            debugLog(`Cart updated: ${event.detail.itemCount} items, $${event.detail.total.toFixed(2)} total`);
+        });
+
+        // Test cart icon click
+        document.addEventListener('DOMContentLoaded', function() {
+            const cartIcon = document.querySelector('.fa-shopping-cart');
+            if (cartIcon) {
+                cartIcon.addEventListener('click', function() {
+                    debugLog('Cart icon clicked');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

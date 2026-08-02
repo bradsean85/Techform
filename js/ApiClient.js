@@ -52,10 +52,18 @@ class ApiClient {
   // Make HTTP request
   async request(endpoint, options = {}) {
     const url = `${this.baseUrl}${endpoint}`;
+    const headers = this.getHeaders(options.headers);
+
+    // The browser must set its own multipart boundary, so never send a
+    // Content-Type of our own alongside FormData.
+    if (typeof FormData !== 'undefined' && options.body instanceof FormData) {
+      delete headers['Content-Type'];
+    }
+
     const config = {
       credentials: 'include',
       ...options,
-      headers: this.getHeaders(options.headers)
+      headers
     };
 
     try {
@@ -162,13 +170,9 @@ class ApiClient {
       });
     }
 
-    const headers = this.getHeaders();
-    delete headers['Content-Type']; // Let browser set it for FormData
-
     return this.request(endpoint, {
       method: 'POST',
       body: formData,
-      headers,
       ...options
     });
   }
@@ -268,6 +272,11 @@ class ApiClient {
       return this.get('/auth/verify');
     },
 
+    // Current user profile
+    getProfile: () => {
+      return this.get('/auth/profile');
+    },
+
     // Refresh token
     refresh: () => {
       return this.post('/auth/refresh');
@@ -278,22 +287,66 @@ class ApiClient {
   users = {
     // Get user profile
     getProfile: () => {
-      return this.get('/users/profile');
+      return this.get('/auth/profile');
     },
 
     // Update user profile
     updateProfile: (profileData) => {
-      return this.put('/users/profile', profileData);
+      return this.put('/auth/profile', profileData);
     },
 
     // Change password
     changePassword: (currentPassword, newPassword) => {
-      return this.post('/users/change-password', {
+      return this.put('/auth/password', {
         currentPassword,
         newPassword
       });
     }
   };
+
+  // Merchant / marketplace API
+  merchants = {
+    // Apply to become a seller (creates the account when signed out)
+    apply: (application) => {
+      return this.post('/merchants/apply', application);
+    },
+
+    // Seller profile plus dashboard stats
+    me: () => {
+      return this.get('/merchants/me');
+    },
+
+    updateProfile: (profileData) => {
+      return this.put('/merchants/me', profileData);
+    },
+
+    // Submissions belonging to the signed-in seller
+    getSubmissions: (filters = {}) => {
+      return this.get('/merchants/submissions', { params: filters });
+    },
+
+    getSubmission: (id) => {
+      return this.get(`/merchants/submissions/${id}`);
+    },
+
+    // formData must be a FormData instance carrying the image files
+    createSubmission: (formData) => {
+      return this.sendForm('/merchants/submissions', formData, 'POST');
+    },
+
+    updateSubmission: (id, formData) => {
+      return this.sendForm(`/merchants/submissions/${id}`, formData, 'PUT');
+    },
+
+    withdrawSubmission: (id) => {
+      return this.delete(`/merchants/submissions/${id}`);
+    }
+  };
+
+  // Send a multipart form. request() strips Content-Type for FormData bodies.
+  async sendForm(endpoint, formData, method = 'POST') {
+    return this.request(endpoint, { method, body: formData });
+  }
 
   // Orders API
   orders = {
@@ -347,6 +400,36 @@ class ApiClient {
 
       bulkUpdate: (updates) => {
         return this.post('/admin/inventory/bulk', { updates });
+      }
+    },
+
+    // Product submissions awaiting review
+    submissions: {
+      getAll: (filters = {}) => {
+        return this.get('/admin/submissions', { params: filters });
+      },
+
+      getById: (id) => {
+        return this.get(`/admin/submissions/${id}`);
+      },
+
+      approve: (id, payload = {}) => {
+        return this.put(`/admin/submissions/${id}/approve`, payload);
+      },
+
+      reject: (id, notes) => {
+        return this.put(`/admin/submissions/${id}/reject`, { notes });
+      }
+    },
+
+    // Merchant accounts
+    merchants: {
+      getAll: (filters = {}) => {
+        return this.get('/admin/merchants', { params: filters });
+      },
+
+      setStatus: (id, status) => {
+        return this.put(`/admin/merchants/${id}/status`, { status });
       }
     },
 

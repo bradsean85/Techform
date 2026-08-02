@@ -1,6 +1,6 @@
 # Techform
 
-Techform - Cyberpunk Ecommerce Platform
+Techform - Ecommerce Platform
 
 A futuristic ecommerce platform specializing in cyberpunk-themed tech gadgets and cybernetic enhancements, featuring a dark, neon-lit aesthetic that immerses users in a dystopian shopping experience.
 
@@ -12,17 +12,58 @@ Tech enthusiasts interested in futuristic gadgets
 Cyberpunk culture fans
 Gamers and sci-fi enthusiasts
 Early adopters of emerging technologies
+🏪 Marketplace: merchant submissions
+Merchants can sign up and sell their own products through a review workflow.
+
+Seller side (`sell.html`)
+- Apply in one form — creates both the login and the seller profile (`POST /api/merchants/apply`)
+- Submit a product with name, description, price, category, stock, SKU, optional JSON specs,
+  and up to 6 images via drag-and-drop upload (5MB each)
+- Track every submission's status, revise rejected listings (which returns them to the queue),
+  or withdraw anything that is not yet live
+- Edit the public business profile shown next to their products
+
+Admin side (`admin.html` → Submissions / Sellers)
+- Review queue with pending count badge, status filter and search
+- Full submission detail: image gallery, price, stock, SKU, specs and seller contact
+- Approve → publishes a live product credited to the seller, and confirms the seller account
+- Reject → requires written feedback, which the seller sees in their dashboard
+- Seller directory with per-seller submission and live-product counts, plus approve/suspend
+
+Data model
+- `merchants` — seller profile linked 1:1 to a user (`pending` | `approved` | `suspended`)
+- `product_submissions` — the listing under review (`pending` | `approved` | `rejected`),
+  linked to the published product once approved
+- `products.merchant_id` — attribution shown on product cards as "by <business name>"
+
+Uploaded submission images live in `uploads/submissions/` until approval; published products
+reference the same paths.
+
 ✨ Features
 Complete Ecommerce Platform: Full product catalog, cart, checkout, and order management
 Authentication System: JWT-based with complete UI (login/register modals)
-Product Catalog: Advanced search, filtering, and detail views
-Shopping Cart: Dual storage with real-time synchronization
-Enhanced Cart UI: Comprehensive modal with tax calculation, shipping estimates, and sync status
-Checkout System: Multi-step checkout with order placement and validation
+Product Catalog: Advanced search, filtering, and detail views with inventory status
+Shopping Cart: Dual storage with real-time synchronization and inventory validation
+Enhanced Cart UI: Comprehensive modal with tax calculation, shipping estimates, and inventory checking
+Checkout System: Multi-step checkout with order placement and inventory validation
 Order Management: Complete order history, tracking, and status updates
+Inventory Management: Complete admin dashboard with real-time monitoring, alerts, and bulk operations
+Administrative Interface: Comprehensive admin dashboard with complete platform management capabilities
+- Admin authentication and role-based access control
+- Product management with CRUD operations and image upload
+- Advanced inventory management with bulk update capabilities
+- User management interface for customer support
+- Analytics and reporting system with sales metrics
+Analytics and Reporting System: Complete business intelligence platform
+- Real-time sales analytics with date range filtering and trend analysis
+- Interactive dashboard charts for revenue, orders, and product performance
+- Best-selling products analysis and customer insights with segmentation
+- Export functionality for sales and inventory reports (JSON/CSV formats)
+- Automated daily/weekly/monthly report generation with scheduling system
+- Professional analytics dashboard with Chart.js integration and responsive design
 Email Notifications: Order confirmations and status updates with cyberpunk templates
 Modular Frontend: ES6 class architecture with event-driven communication
-Cyberpunk Theme: Consistent neon styling throughout
+Cyberpunk Theme: Consistent neon styling throughout including admin interface
 Responsive Design: Mobile-first approach with touch-friendly interactions
 🛠️ Technology Stack
 Backend
@@ -33,7 +74,9 @@ bcrypt: Industry standard for password hashing
 Frontend
 Vanilla HTML/CSS/JS: No framework overhead, direct control over styling
 ES6 Classes: Modular component system with event-driven architecture
-Custom CSS: Cyberpunk-themed design system with responsive layouts
+Custom CSS: Editorial design system in styles.css — warm off-white canvas, Space Grotesk display
+type over Inter, gradient accents, scroll-reveal motion (js/SiteMotion.js), and full-bleed
+imagery. Shared by the storefront, the seller portal, and the admin dashboard.
 
 # Installation
 Prerequisites
@@ -45,23 +88,18 @@ git clone https://github.com/yourusername/techform.git
 cd techform
 
 Install dependencies
-git clone https://github.com/yourusername/techform.gitcd techform
 npm install
 
-1.
 Set up environment variables
 cp .env.example .env
 Edit .env with your configuration
 
-1.
 Set up the database
 npm run db:setup
 
-1.
 Start the development server
 npm run dev
 
-1.
 Visit http://localhost:3000 in your browser
 
 🚀 Usage
@@ -79,7 +117,7 @@ PlainText
 
 
 
-├── backend/               # Backend code│   ├── config/           # Configuration files│   ├── database/         # Database schema, migrations, seeds│   ├── middleware/       # Express middleware│   ├── models/           # Data models│   ├── routes/           # API route handlers│   ├── tests/            # Backend tests│   ├── utils/            # Utility functions│   └── server.js         # Main application entry├── docs/                 # Documentation├── js/                   # Frontend JavaScript modules│   ├── ApiClient.js      # API communication│   ├── CartManager.js    # Shopping cart operations│   ├── CheckoutManager.js # Checkout process│   ├── EnhancedCartModal.js # Cart UI│   ├── NotificationManager.js # User notifications│   ├── ProductManager.js # Product display and search│   └── UserManager.js    # Authentication and user profile├── tests/                # Frontend tests├── uploads/              # Uploaded files├── index.html           # Main HTML file├── script.js            # Main JavaScript file└── styles.css           # Main CSS file
+├── backend/               # Backend code│   ├── config/           # Configuration files│   ├── database/         # Database schema, migrations, seeds│   ├── middleware/       # Express middleware│   ├── models/           # Data models (incl. Merchant, ProductSubmission)│   ├── routes/           # API route handlers (incl. merchants)│   ├── tests/            # Backend tests│   ├── utils/            # Utility functions│   └── server.js         # Main application entry├── docs/                 # Documentation├── js/                   # Frontend JavaScript modules│   ├── ApiClient.js      # API communication│   ├── CartManager.js    # Shopping cart operations│   ├── CheckoutManager.js # Checkout process│   ├── EnhancedCartModal.js # Cart UI│   ├── MerchantPortal.js # Seller portal and submissions│   ├── NotificationManager.js # User notifications│   ├── ProductManager.js # Product display and search│   ├── SiteMotion.js     # Scroll reveals and header behaviour│   └── UserManager.js    # Authentication and user profile├── tests/                # Frontend tests├── uploads/              # Uploaded files (products/, submissions/)├── admin.html           # Comprehensive admin dashboard interface├── index.html           # Main HTML file├── sell.html            # Merchant seller portal├── script.js            # Main JavaScript file└── styles.css           # Main CSS file
 📊 Database Schema
 The application uses SQLite with the following main tables:
 
@@ -96,6 +134,12 @@ The application provides a RESTful API with the following main endpoints:
 /api/products - Product catalog and search
 /api/cart - Shopping cart operations
 /api/orders - Order processing and history
+/api/merchants - Seller applications, profiles, and product submissions (multipart image upload)
+/api/admin/submissions - Submission review queue, approve and reject
+/api/admin/merchants - Seller directory and account status
+/api/admin - Complete admin dashboard with inventory, product, user management, and analytics
+/api/admin/analytics - Comprehensive business intelligence endpoints
+/api/admin/reports - Export and automated reporting system
 For detailed API documentation, see API Documentation.
 
 🧪 Testing
@@ -127,12 +171,14 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 Upcoming features planned for development:
 
 1.
-Admin Dashboard: Comprehensive admin interface
+User Profile Management: Comprehensive user account interface
 2.
-Inventory Management System: Automatic tracking and alerts
-3.
 Payment Integration: Stripe/PayPal integration
+3.
+Seller Payouts: Revenue splits and payout scheduling for merchants
 4.
 Shipping Integration: Real-time shipping rates and tracking
 5.
-Advanced Analytics: Sales reporting and customer insights
+Product Reviews: User ratings and review system
+6.
+Advanced Search: AI-powered product recommendations

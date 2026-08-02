@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell on NEXUS TECH — Seller portal</title>
+    <meta name="description"
+        content="Apply to sell your hardware on NEXUS TECH. Submit product details and photography, and go live once our team reviews the listing.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1><a href="index.html"><i class="fas fa-microchip"></i> NEXUS TECH</a></h1>
+            </div>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#products">Shop</a></li>
+                <li><a href="#how">How it works</a></li>
+                <li><a href="#dashboard">Seller dashboard</a></li>
+            </ul>
+            <div class="nav-icons">
+                <i class="fas fa-shopping-cart" aria-label="Shopping cart" role="button" tabindex="0"
+                    onclick="window.location.href='index.html'"></i>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Page hero -->
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">Seller portal</span>
+            <h1>Put your hardware in front of people who are looking for it.</h1>
+            <p class="lede">
+                No listing fee and no exclusivity. Submit a product with its key details and photography,
+                and a member of our team reviews it — usually inside two business days.
+            </p>
+            <div class="page-hero-actions">
+                <a href="#dashboard" class="btn btn-primary"><span>Go to the seller dashboard</span></a>
+                <a href="#how" class="btn btn-ghost">How review works</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="features">
+        <div class="container">
+            <div class="section-head" data-reveal>
+                <div>
+                    <span class="eyebrow">How it works</span>
+                    <h2>Four steps, start to shelf.</h2>
+                </div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card" data-reveal>
+                    <i class="fas fa-id-card"></i>
+                    <h3>1. Create a seller account</h3>
+                    <p>Tell us your business name and how to reach you. Approval is not a gate — you can
+                        submit straight away.</p>
+                </div>
+                <div class="feature-card" data-reveal style="--reveal-delay:90ms">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>2. Submit a product</h3>
+                    <p>Name, description, price, category, stock and up to six photographs. Specs are
+                        optional but help conversion.</p>
+                </div>
+                <div class="feature-card" data-reveal style="--reveal-delay:180ms">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <h3>3. We review it</h3>
+                    <p>A person checks spec accuracy, imagery and safety. If something needs changing you
+                        get written feedback.</p>
+                </div>
+                <div class="feature-card" data-reveal style="--reveal-delay:270ms">
+                    <i class="fas fa-rocket"></i>
+                    <h3>4. It goes live</h3>
+                    <p>Approved listings publish to the catalogue immediately, with your business name on
+                        the product.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seller portal -->
+    <section id="dashboard" class="portal">
+        <div class="container">
+            <div id="portalRoot">
+                <div class="loading">
+                    <span class="loading-spinner"></span>
+                    <p>Loading seller portal…</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <h3><i class="fas fa-microchip"></i> NEXUS TECH</h3>
+                    <p>A curated marketplace for independent hardware. Reviewed before it lists, shipped
+                        within two days.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="index.html#products">All products</a></li>
+                        <li><a href="index.html#makers">Meet the makers</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Sell</h4>
+                    <ul>
+                        <li><a href="#dashboard">Seller dashboard</a></li>
+                        <li><a href="#how">How review works</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="index.html#contact">Contact us</a></li>
+                        <li><a href="index.html#about">About NEXUS</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2085 NEXUS TECH CORP. All rights reserved.</p>
+                <p>Built for independent makers.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/ApiClient.js"></script>
+    <script src="js/NotificationManager.js"></script>
+    <script src="js/MobileNavigationManager.js"></script>
+    <script src="js/SiteMotion.js"></script>
+    <script src="js/MerchantPortal.js"></script>
+</body>
+
+</html>

@@ -12,6 +12,8 @@ class Product {
     this.specifications = data.specifications;
     this.inventory = data.inventory;
     this.isActive = data.is_active !== undefined ? Boolean(data.is_active) : true;
+    this.merchantId = data.merchant_id !== undefined ? data.merchant_id : data.merchantId;
+    this.merchantName = data.merchant_name || data.merchantName || null;
     this.createdAt = data.created_at;
     this.updatedAt = data.updated_at;
   }
@@ -22,24 +24,26 @@ class Product {
       if (this.id) {
         // Update existing product
         const result = await database.run(`
-          UPDATE products 
-          SET name = ?, description = ?, price = ?, category = ?, icon = ?, 
-              images = ?, specifications = ?, inventory = ?, is_active = ?, 
-              updated_at = CURRENT_TIMESTAMP
+          UPDATE products
+          SET name = ?, description = ?, price = ?, category = ?, icon = ?,
+              images = ?, specifications = ?, inventory = ?, is_active = ?,
+              merchant_id = ?, updated_at = CURRENT_TIMESTAMP
           WHERE id = ?
         `, [
           this.name, this.description, this.price, this.category, this.icon,
-          this.images, this.specifications, this.inventory, this.isActive, this.id
+          this.images, this.specifications, this.inventory, this.isActive,
+          this.merchantId || null, this.id
         ]);
         return result.changes > 0;
       } else {
         // Create new product
         const result = await database.run(`
-          INSERT INTO products (name, description, price, category, icon, images, specifications, inventory, is_active)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT INTO products (name, description, price, category, icon, images, specifications, inventory, is_active, merchant_id)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `, [
           this.name, this.description, this.price, this.category, this.icon,
-          this.images, this.specifications, this.inventory, this.isActive
+          this.images, this.specifications, this.inventory, this.isActive,
+          this.merchantId || null
         ]);
         this.id = result.id;
         return true;
@@ -49,10 +53,59 @@ class Product {
     }
   }
 
+  // Create new product (static method)
+  static async create(productData) {
+    try {
+      const product = new Product(productData);
+      await product.save();
+      return product;
+    } catch (error) {
+      throw new Error(`Failed to create product: ${error.message}`);
+    }
+  }
+
+  // Update product with partial data
+  async update(updates) {
+    try {
+      if (!this.id) {
+        throw new Error('Cannot update product without ID');
+      }
+
+      // Update instance properties
+      Object.keys(updates).forEach(key => {
+        if (updates[key] !== undefined) {
+          this[key] = updates[key];
+        }
+      });
+
+      // Save to database
+      const result = await database.run(`
+        UPDATE products
+        SET name = ?, description = ?, price = ?, category = ?, icon = ?,
+            images = ?, specifications = ?, inventory = ?, is_active = ?,
+            merchant_id = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `, [
+        this.name, this.description, this.price, this.category, this.icon,
+        this.images, this.specifications, this.inventory, this.isActive,
+        this.merchantId || null, this.id
+      ]);
+
+      return result.changes > 0;
+    } catch (error) {
+      throw new Error(`Failed to update product: ${error.message}`);
+    }
+  }
+
   // Find product by ID
   static async findById(id) {
     try {
-      const row = await database.get('SELECT * FROM products WHERE id = ?', [id]);
+      const row = await database.get(`
+        SELECT p.*, m.business_name AS merchant_name
+        FROM products p
+        LEFT JOIN merchants m ON p.merchant_id = m.id
+        WHERE p.id = ?
+      `, [id]);
       return row ? new Product(row) : null;
     } catch (error) {
       throw new Error(`Failed to find product: ${error.message}`);
@@ -62,35 +115,44 @@ class Product {
   // Find all products with optional filters
   static async findAll(filters = {}) {
     try {
-      let sql = 'SELECT * FROM products WHERE 1=1';
+      let sql = `
+        SELECT p.*, m.business_name AS merchant_name
+        FROM products p
+        LEFT JOIN merchants m ON p.merchant_id = m.id
+        WHERE 1=1`;
       const params = [];
 
       if (filters.category) {
-        sql += ' AND category = ?';
+        sql += ' AND p.category = ?';
         params.push(filters.category);
       }
 
       if (filters.isActive !== undefined) {
-        sql += ' AND is_active = ?';
+        sql += ' AND p.is_active = ?';
         params.push(filters.isActive);
       }
 
       if (filters.search) {
-        sql += ' AND (name LIKE ? OR description LIKE ?)';
+        sql += ' AND (p.name LIKE ? OR p.description LIKE ?)';
         params.push(`%${filters.search}%`, `%${filters.search}%`);
       }
 
       if (filters.minPrice) {
-        sql += ' AND price >= ?';
+        sql += ' AND p.price >= ?';
         params.push(filters.minPrice);
       }
 
       if (filters.maxPrice) {
-        sql += ' AND price <= ?';
+        sql += ' AND p.price <= ?';
         params.push(filters.maxPrice);
       }
 
-      sql += ' ORDER BY created_at DESC';
+      if (filters.merchantId) {
+        sql += ' AND p.merchant_id = ?';
+        params.push(filters.merchantId);
+      }
+
+      sql += ' ORDER BY p.created_at DESC';
 
       if (filters.limit) {
         sql += ' LIMIT ?';
@@ -278,6 +340,67 @@ class Product {
     }
   }
 
+  // Generate comprehensive inventory report for export
+  static async generateInventoryReport() {
+    try {
+      const inventoryReport = await database.all(`
+        SELECT 
+          p.id,
+          p.name,
+          p.category,
+          p.price,
+          p.inventory,
+          p.is_active,
+          p.created_at,
+          p.updated_at,
+          CASE 
+            WHEN p.inventory = 0 THEN 'Out of Stock'
+            WHEN p.inventory <= 5 THEN 'Low Stock'
+            ELSE 'In Stock'
+          END as inventory_status,
+          COALESCE(SUM(oi.quantity), 0) as total_sold,
+          COALESCE(SUM(oi.quantity * oi.price), 0) as total_revenue
+        FROM products p
+        LEFT JOIN order_items oi ON p.id = oi.product_id
+        LEFT JOIN orders o ON oi.order_id = o.id AND o.payment_status = 'completed'
+        GROUP BY p.id, p.name, p.category, p.price, p.inventory, p.is_active, p.created_at, p.updated_at
+        ORDER BY p.category, p.name
+      `);
+
+      const summary = await Product.getInventorySummary();
+
+      return {
+        report: inventoryReport,
+        summary
+      };
+    } catch (error) {
+      throw new Error(`Failed to generate inventory report: ${error.message}`);
+    }
+  }
+
+  // Convert inventory report data to CSV format
+  static convertToCSV(reportData) {
+    if (!reportData.report || reportData.report.length === 0) {
+      return 'No data available';
+    }
+
+    const headers = Object.keys(reportData.report[0]);
+    const csvHeaders = headers.join(',');
+    
+    const csvRows = reportData.report.map(row => {
+      return headers.map(header => {
+        const value = row[header];
+        // Escape commas and quotes in CSV
+        if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+          return `"${value.replace(/"/g, '""')}"`;
+        }
+        return value || '';
+      }).join(',');
+    });
+
+    return [csvHeaders, ...csvRows].join('\n');
+  }
+
   // Convert to JSON (for API responses)
   toJSON() {
     return {
@@ -291,6 +414,8 @@ class Product {
       specifications: this.specifications ? JSON.parse(this.specifications) : {},
       inventory: this.inventory,
       isActive: this.isActive,
+      merchantId: this.merchantId || null,
+      merchantName: this.merchantName || null,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

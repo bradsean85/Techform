@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Mobile & Cart Test - NEXUS TECH</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1><i class="fas fa-microchip"></i> NEXUS TECH</h1>
+            </div>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-icons">
+                <i class="fas fa-search" aria-label="Search"></i>
+                <i class="fas fa-shopping-cart" aria-label="Shopping cart"></i>
+                <span class="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h2 class="glitch" data-text="MOBILE UX TEST">MOBILE UX TEST</h2>
+            <p>Testing mobile navigation and cart functionality with enhanced UX.</p>
+            <button class="cta-button">TEST FEATURES</button>
+        </div>
+    </section>
+
+    <!-- Test Section -->
+    <section id="products" class="products">
+        <div class="container">
+            <h2>FUNCTIONALITY TESTS</h2>
+            <div class="product-grid">
+                <!-- Test Product 1 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3>Neural Interface</h3>
+                    <p>Advanced neural processing unit for direct brain-computer interface.</p>
+                    <div class="product-price">$299.99</div>
+                    <div class="product-actions">
+                        <button class="add-to-cart touch-friendly" onclick="addToCart(1, 'Neural Interface', 299.99, 'fas fa-microchip')">
+                            Add to Cart
+                        </button>
+                        <button class="view-details touch-friendly">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Test Product 2 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>Cyber Assistant</h3>
+                    <p>AI-powered personal assistant with quantum processing capabilities.</p>
+                    <div class="product-price">$599.99</div>
+                    <div class="product-actions">
+                        <button class="add-to-cart touch-friendly" onclick="addToCart(2, 'Cyber Assistant', 599.99, 'fas fa-robot')">
+                            Add to Cart
+                        </button>
+                        <button class="view-details touch-friendly">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Test Product 3 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <i class="fas fa-cpu"></i>
+                    </div>
+                    <h3>Quantum Processor</h3>
+                    <p>Next-generation quantum computing processor for enhanced performance.</p>
+                    <div class="product-price">$1299.99</div>
+                    <div class="product-actions">
+                        <button class="add-to-cart touch-friendly" onclick="addToCart(3, 'Quantum Processor', 1299.99, 'fas fa-cpu')">
+                            Add to Cart
+                        </button>
+                        <button class="view-details touch-friendly">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Controls -->
+            <div style="text-align: center; margin: 3rem 0; padding: 2rem; border: 2px solid var(--neon-cyan); background: rgba(0, 229, 255, 0.1);">
+                <h3 style="color: var(--neon-cyan); font-family: 'Orbitron', monospace; margin-bottom: 1rem;">Test Controls</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                    <button onclick="testMobileMenu()" style="background: var(--neon-pink); border: 1px solid var(--neon-pink); color: white; padding: 12px 24px; cursor: pointer; border-radius: 4px;">
+                        Toggle Mobile Menu
+                    </button>
+                    <button onclick="testCartModal()" style="background: var(--neon-cyan); border: 1px solid var(--neon-cyan); color: var(--dark-bg); padding: 12px 24px; cursor: pointer; border-radius: 4px;">
+                        Open Cart
+                    </button>
+                    <button onclick="clearTestCart()" style="background: var(--neon-red); border: 1px solid var(--neon-red); color: white; padding: 12px 24px; cursor: pointer; border-radius: 4px;">
+                        Clear Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2085 NEXUS TECH CORP. MOBILE UX TEST VERSION.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/ApiClient.js"></script>
+    <script src="js/NotificationManager.js"></script>
+    <script src="js/CartManager.js"></script>
+    <script src="js/ProductManager.js"></script>
+    <script src="js/UserManager.js"></script>
+    <script src="js/EnhancedCartModal.js"></script>
+    <script src="js/CheckoutManager.js"></script>
+    <script src="js/MobileNavigationManager.js"></script>
+    <script src="js/SwipeGestureManager.js"></script>
+    <script src="js/MobileFormOptimizer.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        // Test functions
+        function addToCart(id, name, price, icon) {
+            console.log(`Adding to cart: ${name}`);
+            
+            if (window.cartManager) {
+                // Add item directly to cart for testing
+                const existingItem = window.cartManager.cart.find(item => item.id === id);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    window.cartManager.cart.push({
+                        id: id,
+                        name: name,
+                        price: price,
+                        icon: icon,
+                        description: `Test product: ${name}`,
+                        inventory: 10,
+                        quantity: 1
+                    });
+                }
+                
+                // Update display
+                window.cartManager.updateCartDisplay();
+                
+                // Show feedback
+                if (window.notificationManager) {
+                    window.notificationManager.success(`${name} added to cart!`);
+                }
+                
+                // Visual feedback on cart icon
+                const cartIcon = document.querySelector('.fa-shopping-cart');
+                if (cartIcon) {
+                    cartIcon.style.color = '#00d4ff';
+                    cartIcon.style.transform = 'scale(1.2)';
+                    cartIcon.style.textShadow = '0 0 15px #00d4ff';
+                    
+                    setTimeout(() => {
+                        cartIcon.style.color = '';
+                        cartIcon.style.transform = '';
+                        cartIcon.style.textShadow = '';
+                    }, 500);
+                }
+            } else {
+                console.error('CartManager not available');
+                alert('CartManager not available');
+            }
+        }
+
+        function testMobileMenu() {
+            console.log('Testing mobile menu...');
+            if (window.mobileNavigationManager) {
+                window.mobileNavigationManager.toggleMobileMenu();
+            } else {
+                console.error('MobileNavigationManager not available');
+                alert('MobileNavigationManager not available');
+            }
+        }
+
+        function testCartModal() {
+            console.log('Testing cart modal...');
+            if (window.enhancedCartModal) {
+                window.enhancedCartModal.show();
+            } else {
+                console.error('EnhancedCartModal not available');
+                alert('EnhancedCartModal not available');
+            }
+        }
+
+        function clearTestCart() {
+            console.log('Clearing test cart...');
+            if (window.cartManager) {
+                window.cartManager.cart = [];
+                window.cartManager.updateCartDisplay();
+                
+                if (window.notificationManager) {
+                    window.notificationManager.info('Cart cleared');
+                }
+            } else {
+                console.error('CartManager not available');
+                alert('CartManager not available');
+            }
+        }
+
+        // Initialize test
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Final test page loaded');
+            
+            // Wait for managers to initialize
+            setTimeout(() => {
+                console.log('Checking managers...');
+                console.log('mobileNavigationManager:', !!window.mobileNavigationManager);
+                console.log('cartManager:', !!window.cartManager);
+                console.log('enhancedCartModal:', !!window.enhancedCartModal);
+                console.log('notificationManager:', !!window.notificationManager);
+                
+                // Add some test items to cart
+                if (window.cartManager && window.cartManager.cart.length === 0) {
+                    console.log('Adding initial test item...');
+                    addToCart(999, 'Test Item', 99.99, 'fas fa-vial');
+                }
+            }, 1000);
+        });
+
+        // Listen for cart updates
+        window.addEventListener('cartUpdated', function(event) {
+            console.log('Cart updated:', event.detail);
+        });
+    </script>
+</body>
+</html>
