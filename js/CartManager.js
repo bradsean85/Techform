@@ -309,64 +309,37 @@ class CartManager {
       const response = await fetch(`${this.apiBaseUrl}/products/${productId}`);
       if (response.ok) {
         const data = await response.json();
-        return data.success ? data.data : null;
+        // The API wraps the record as { data: { product } }
+        if (data.success) {
+          return data.data.product || data.data;
+        }
+        return null;
       }
     } catch (error) {
       console.warn('Failed to fetch product details:', error);
     }
     
-    // Fallback to hardcoded products for demo
+    // Offline fallback so the cart still works if the API is unreachable
     const products = [
-      {
-        id: 1,
-        name: "NEURAL AUDIO LINK",
-        description: "Direct neural interface earbuds with quantum noise cancellation and 72-hour bio-battery",
-        price: 1999.99,
-        icon: "fas fa-brain"
-      },
-      {
-        id: 2,
-        name: "BIOMETRIC SYNC WATCH",
-        description: "Cybernetic wrist interface with real-time vitals monitoring and AR projection",
-        price: 2999.99,
-        icon: "fas fa-heartbeat"
-      },
-      {
-        id: 3,
-        name: "QUANTUM POWER CELL",
-        description: "Miniaturized fusion reactor with wireless energy transmission and EMP shielding",
-        price: 799.99,
-        icon: "fas fa-atom"
-      },
-      {
-        id: 4,
-        name: "HOLO-REC IMPLANT",
-        description: "Retinal implant camera with 8K holographic recording and memory encryption",
-        price: 4999.99,
-        icon: "fas fa-eye"
-      },
-      {
-        id: 5,
-        name: "TACTILE INTERFACE DECK",
-        description: "Haptic feedback keyboard with neural response keys and quantum encryption",
-        price: 1299.99,
-        icon: "fas fa-microchip"
-      },
-      {
-        id: 6,
-        name: "WIRELESS ENERGY MATRIX",
-        description: "Ambient energy harvesting pad with quantum field manipulation technology",
-        price: 399.99,
-        icon: "fas fa-bolt"
-      }
+      { id: 1, name: "Handwoven Mohair Throw", price: 1450, icon: "fas fa-couch", inventory: 15, isActive: true },
+      { id: 2, name: "Rooibos & Honeybush Sampler", price: 285, icon: "fas fa-mug-hot", inventory: 40, isActive: true },
+      { id: 3, name: "Beaded Ndebele Wall Piece", price: 2100, icon: "fas fa-palette", inventory: 4, isActive: true },
+      { id: 4, name: "Leather Veldskoen — Tan", price: 1290, icon: "fas fa-shoe-prints", inventory: 22, isActive: true },
+      { id: 5, name: "Marula & Baobab Body Oil", price: 340, icon: "fas fa-spa", inventory: 60, isActive: true },
+      { id: 6, name: "Braai Grid & Tongs Set", price: 690, icon: "fas fa-fire", inventory: 18, isActive: true }
     ];
     
     return products.find(p => p.id === productId);
   }
 
-  // Get cart total
+  // Goods total, before delivery. Prices already include VAT.
   getTotal() {
     return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+  }
+
+  // Alias used by the checkout, which distinguishes goods from the order total
+  getSubtotal() {
+    return this.getTotal();
   }
 
   // Get total item count

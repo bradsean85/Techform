@@ -13,10 +13,81 @@ class SiteMotion {
   }
 
   initialize() {
+    this.trackHeaderHeight();
+    this.setupScrollHints();
     this.setupHeader();
     this.setupReveals();
     this.setupCounters();
     this.setupScrollSpy();
+  }
+
+  /**
+   * Publish the header's real height as --header-total. The header wraps onto
+   * extra rows on narrow screens (search bar, category strip), so content
+   * below it cannot rely on a fixed offset.
+   */
+  trackHeaderHeight() {
+    if (!this.header) return;
+
+    const publish = () => {
+      const height = Math.round(this.header.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--header-total', `${height}px`);
+
+      // --header-rest is the at-rest height. The header collapses its category
+      // strip once scrolling starts, so content offsets below the header must
+      // reserve the taller measurement or they would jump as it shrinks.
+      if (!this.header.classList.contains('is-scrolled')) {
+        document.documentElement.style.setProperty('--header-rest', `${height}px`);
+      }
+    };
+
+    publish();
+    window.addEventListener('resize', publish);
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(publish).observe(this.header);
+    }
+  }
+
+  /**
+   * Fade the edges of horizontal scrollers that have more content off-screen,
+   * so a row of categories does not look like it simply ends.
+   */
+  setupScrollHints() {
+    this.scrollHintUpdaters = this.scrollHintUpdaters || [];
+
+    document.querySelectorAll('[data-scroll-hint]').forEach(el => {
+      // Scrollers can be injected later; only bind each element once
+      if (el.dataset.scrollHintBound) return;
+      el.dataset.scrollHintBound = 'true';
+
+      const update = () => {
+        const max = el.scrollWidth - el.clientWidth;
+        el.classList.toggle('can-scroll-left', el.scrollLeft > 4);
+        el.classList.toggle('can-scroll-right', el.scrollLeft < max - 4);
+      };
+
+      update();
+      this.scrollHintUpdaters.push(update);
+
+      el.addEventListener('scroll', () => window.requestAnimationFrame(update), { passive: true });
+      window.addEventListener('resize', update);
+
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(update).observe(el);
+      }
+    });
+  }
+
+  /**
+   * Re-evaluate the hints. Call after injecting content into a scroller —
+   * adding children changes scrollWidth without resizing the element, so
+   * ResizeObserver alone does not catch it.
+   */
+  refreshScrollHints() {
+    // Pick up any scrollers added since the last pass, then re-evaluate all
+    this.setupScrollHints();
+    (this.scrollHintUpdaters || []).forEach(update => update());
   }
 
   // Solid header once the page leaves the hero; hide it when scrolling down.

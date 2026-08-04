@@ -15,7 +15,68 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeManagers();
     setupGlobalEventListeners();
     setupSmoothScrolling();
+    renderCategoryNavigation();
 });
+
+// Render the header category strip and the landing-page category tiles
+// from the shared marketplace taxonomy.
+function renderCategoryNavigation() {
+    if (typeof Marketplace === 'undefined') return;
+
+    const bar = document.getElementById('categoryBar');
+    if (bar) {
+        bar.innerHTML = `
+            <a href="#products" class="category-link is-active" data-category="all">
+                <i class="fas fa-grip"></i> Everything
+            </a>
+            ${Marketplace.CATEGORIES.map(category => `
+                <a href="#products" class="category-link" data-category="${category.slug}">
+                    <i class="${category.icon}"></i> ${category.label}
+                </a>
+            `).join('')}
+        `;
+
+        bar.querySelectorAll('.category-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                bar.querySelectorAll('.category-link').forEach(l => l.classList.remove('is-active'));
+                link.classList.add('is-active');
+                if (window.productManager) {
+                    window.productManager.selectCategory(link.dataset.category);
+                }
+            });
+        });
+    }
+
+    const grid = document.getElementById('categoryGrid');
+    if (grid) {
+        grid.innerHTML = Marketplace.CATEGORIES.map(category => `
+            <a href="#products" class="category-tile" data-category="${category.slug}">
+                <i class="${category.icon}"></i>
+                <span>${category.label}</span>
+            </a>
+        `).join('');
+
+        grid.querySelectorAll('.category-tile').forEach(tile => {
+            tile.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (window.productManager) {
+                    window.productManager.selectCategory(tile.dataset.category);
+                }
+                // Keep the header strip in step with the tile selection
+                document.querySelectorAll('#categoryBar .category-link').forEach(link => {
+                    link.classList.toggle('is-active', link.dataset.category === tile.dataset.category);
+                });
+            });
+        });
+    }
+
+    // The strip was empty when SiteMotion measured it, so re-evaluate the
+    // scroll affordance now that the links exist.
+    if (window.siteMotion) {
+        window.siteMotion.refreshScrollHints();
+    }
+}
 
 // Initialize all managers
 function initializeManagers() {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Cyberpunk Tech Store</title>
+    <title>Admin Dashboard — Kaya Market</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
@@ -15,7 +15,7 @@
         .admin-container {
             max-width: 1440px;
             margin: 0 auto;
-            padding: calc(var(--header-h) + 40px) var(--gutter) 80px;
+            padding: calc(var(--header-total) + 40px) var(--gutter) 80px;
         }
 
         .admin-topbar {
@@ -539,7 +539,7 @@
 <body>
     <div class="admin-topbar">
         <a class="brand" href="index.html">
-            <i class="fas fa-microchip"></i> NEXUS TECH <span>Admin</span>
+            <i class="fas fa-basket-shopping"></i> Kaya Market <span>Admin</span>
         </a>
         <a class="btn btn-secondary btn-sm" href="index.html">
             <i class="fas fa-arrow-left"></i> Back to store
@@ -550,7 +550,7 @@
         <div class="admin-header">
             <span class="eyebrow">Operations</span>
             <h1>Admin dashboard</h1>
-            <p>Review seller submissions, manage the catalogue, and keep an eye on stock.</p>
+            <p>Review seller listings, manage the catalogue, and keep an eye on stock. All figures in Rand.</p>
         </div>
 
         <nav class="admin-nav">
@@ -771,19 +771,7 @@
                             <label class="form-label">Category *</label>
                             <select id="productCategory" name="category" required class="form-select">
                                 <option value="">Select Category</option>
-                                <option value="processors">Processors</option>
-                                <option value="memory">Memory</option>
-                                <option value="storage">Storage</option>
-                                <option value="graphics">Graphics</option>
-                                <option value="networking">Networking</option>
-                                <option value="accessories">Accessories</option>
-                                <option value="neural-tech">Neural Tech</option>
-                                <option value="displays">Displays</option>
-                                <option value="cybernetics">Cybernetics</option>
-                                <option value="ar-vr">AR/VR</option>
-                                <option value="gaming">Gaming</option>
-                                <option value="security">Security</option>
-                                <option value="power">Power</option>
+                                <!-- Options come from the shared Marketplace taxonomy -->
                             </select>
                         </div>
                     </div>
@@ -862,6 +850,9 @@
         </div>
     </div>
 
+    <script src="js/SiteMotion.js"></script>
+    <script src="js/Money.js"></script>
+    <script src="js/Marketplace.js"></script>
     <script src="js/ApiClient.js"></script>
     <script src="js/NotificationManager.js"></script>
     <script src="js/AnalyticsManager.js"></script>
@@ -876,6 +867,7 @@
                 this.inventoryData = [];
                 this.submissions = [];
                 this.pendingReview = null;
+                this.populateCategorySelect();
                 this.init();
             }
 
@@ -902,6 +894,13 @@
 
                 await this.loadDashboard();
                 await this.refreshSubmissionBadge();
+            }
+
+            // Fill the product category dropdown from the shared taxonomy
+            populateCategorySelect() {
+                const select = document.getElementById('productCategory');
+                if (!select) return;
+                select.innerHTML = '<option value="">Select Category</option>' + Marketplace.categoryOptions();
             }
 
             // Submission and merchant records come from third parties, so every
@@ -1043,11 +1042,11 @@
                             <div class="review-facts">
                                 <div class="review-fact">
                                     <span>Price</span>
-                                    <strong>$${Number(submission.price).toFixed(2)}</strong>
+                                    <strong>${Money.format(Number(submission.price))}</strong>
                                 </div>
                                 <div class="review-fact">
                                     <span>Category</span>
-                                    <strong>${this.escapeHtml(this.titleCase(submission.category))}</strong>
+                                    <strong>${this.escapeHtml(Marketplace.categoryLabel(submission.category))}</strong>
                                 </div>
                                 <div class="review-fact">
                                     <span>Stock</span>
@@ -1191,7 +1190,7 @@
                             </div>
                         </div>
 
-                        <div class="table-scroll">
+                        <div class="table-scroll" data-scroll-hint>
                             <table class="inventory-table">
                                 <thead>
                                     <tr>
@@ -1232,6 +1231,9 @@
                             </table>
                         </div>
                     `;
+
+                    // The table wrapper was just created, so bind its scroll hint
+                    if (window.siteMotion) window.siteMotion.refreshScrollHints();
                 } catch (error) {
                     console.error('Merchant load error:', error);
                     container.innerHTML = `
@@ -1391,7 +1393,7 @@
                                         </div>
                                     </td>
                                     <td>${product.category}</td>
-                                    <td>$${product.price.toFixed(2)}</td>
+                                    <td>${Money.format(product.price)}</td>
                                     <td>${product.inventory}</td>
                                     <td>
                                         <span class="status-badge status-${product.inventoryStatus.replace('_', '-')}">
@@ -1600,7 +1602,7 @@
                                             </div>
                                         </td>
                                         <td>${product.category}</td>
-                                        <td>$${product.price.toFixed(2)}</td>
+                                        <td>${Money.format(product.price)}</td>
                                         <td>${product.inventory}</td>
                                         <td>
                                             <span class="status-badge ${product.isActive ? 'status-in-stock' : 'status-out-of-stock'}">
@@ -1769,7 +1771,7 @@
                     const ordersList = orders.length > 0 ? orders.map(order => `
                         <tr>
                             <td>#${order.id}</td>
-                            <td>$${order.totalAmount.toFixed(2)}</td>
+                            <td>${Money.format(order.totalAmount)}</td>
                             <td>${order.status}</td>
                             <td>${new Date(order.createdAt).toLocaleDateString()}</td>
                         </tr>
@@ -1790,7 +1792,7 @@
                                 <div class="stat-label">Total Orders</div>
                             </div>
                             <div class="stat-card">
-                                <div class="stat-value">$${totalSpent.toFixed(2)}</div>
+                                <div class="stat-value">${Money.format(totalSpent)}</div>
                                 <div class="stat-label">Total Spent</div>
                             </div>
                         </div>

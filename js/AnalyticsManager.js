@@ -210,11 +210,11 @@ class AnalyticsManager {
                 <span class="metric-label">Total Orders</span>
               </div>
               <div class="metric">
-                <span class="metric-value">$${(data.sales.summary.total_revenue || 0).toFixed(2)}</span>
+                <span class="metric-value">${Money.format((data.sales.summary.total_revenue || 0))}</span>
                 <span class="metric-label">Total Revenue</span>
               </div>
               <div class="metric">
-                <span class="metric-value">$${(data.sales.summary.average_order_value || 0).toFixed(2)}</span>
+                <span class="metric-value">${Money.format((data.sales.summary.average_order_value || 0))}</span>
                 <span class="metric-label">Avg Order Value</span>
               </div>
               <div class="metric">
@@ -267,7 +267,7 @@ class AnalyticsManager {
                 <div class="product-item">
                   <span class="product-name">${product.name}</span>
                   <span class="product-metric">${product.total_sold} sold</span>
-                  <span class="product-revenue">$${(product.total_revenue || 0).toFixed(2)}</span>
+                  <span class="product-revenue">${Money.format((product.total_revenue || 0))}</span>
                 </div>
               `).join('')}
             </div>
@@ -281,7 +281,7 @@ class AnalyticsManager {
                 <div class="customer-item">
                   <span class="customer-name">${customer.first_name} ${customer.last_name}</span>
                   <span class="customer-orders">${customer.order_count} orders</span>
-                  <span class="customer-spent">$${(customer.total_spent || 0).toFixed(2)}</span>
+                  <span class="customer-spent">${Money.format((customer.total_spent || 0))}</span>
                 </div>
               `).join('')}
             </div>

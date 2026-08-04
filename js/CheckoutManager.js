@@ -8,7 +8,10 @@ class CheckoutManager {
     this.userManager = userManager;
     this.notificationManager = notificationManager;
     this.currentStep = 1;
+    // Standard courier unless the shopper picks otherwise
+    this.deliveryOption = 'standard';
     this.orderData = {
+      deliveryOption: 'standard',
       shippingAddress: {},
       paymentMethod: null,
       items: []
@@ -139,60 +142,86 @@ class CheckoutManager {
     const currentUser = this.userManager.getCurrentUser();
     const savedAddress = this.orderData.shippingAddress;
 
+    const subtotal = this.cartManager.getSubtotal();
+
     return `
       <div class="checkout-step shipping-step">
-        <h3>Shipping Address</h3>
+        <h3>Delivery Address</h3>
         <form class="shipping-form">
           <div class="form-row">
             <div class="form-group">
               <label for="firstName">First Name *</label>
-              <input type="text" id="firstName" name="firstName" 
+              <input type="text" id="firstName" name="firstName"
                      value="${savedAddress.firstName || currentUser?.firstName || ''}" required>
             </div>
             <div class="form-group">
               <label for="lastName">Last Name *</label>
-              <input type="text" id="lastName" name="lastName" 
+              <input type="text" id="lastName" name="lastName"
                      value="${savedAddress.lastName || currentUser?.lastName || ''}" required>
             </div>
           </div>
-          
+
           <div class="form-group">
             <label for="street">Street Address *</label>
-            <input type="text" id="street" name="street" 
+            <input type="text" id="street" name="street" placeholder="12 Long Street"
                    value="${savedAddress.street || ''}" required>
           </div>
-          
+
           <div class="form-row">
             <div class="form-group">
-              <label for="city">City *</label>
-              <input type="text" id="city" name="city" 
+              <label for="suburb">Suburb</label>
+              <input type="text" id="suburb" name="suburb" placeholder="Gardens"
+                     value="${savedAddress.suburb || ''}">
+            </div>
+            <div class="form-group">
+              <label for="city">City / Town *</label>
+              <input type="text" id="city" name="city" placeholder="Cape Town"
                      value="${savedAddress.city || ''}" required>
             </div>
+          </div>
+
+          <div class="form-row">
             <div class="form-group">
-              <label for="state">State *</label>
-              <input type="text" id="state" name="state" 
-                     value="${savedAddress.state || ''}" required>
+              <label for="state">Province *</label>
+              <select id="state" name="state" required>
+                <option value="">Choose a province</option>
+                ${Marketplace.provinceOptions(savedAddress.state || '')}
+              </select>
             </div>
             <div class="form-group">
-              <label for="zipCode">ZIP Code *</label>
-              <input type="text" id="zipCode" name="zipCode" 
+              <label for="zipCode">Postal Code *</label>
+              <input type="text" id="zipCode" name="zipCode" inputmode="numeric"
+                     maxlength="4" placeholder="8001"
                      value="${savedAddress.zipCode || ''}" required>
             </div>
           </div>
-          
+
           <div class="form-group">
-            <label for="country">Country *</label>
-            <select id="country" name="country" required>
-              <option value="US" ${savedAddress.country === 'US' ? 'selected' : ''}>United States</option>
-              <option value="CA" ${savedAddress.country === 'CA' ? 'selected' : ''}>Canada</option>
-              <option value="MX" ${savedAddress.country === 'MX' ? 'selected' : ''}>Mexico</option>
-            </select>
+            <label for="phone">Mobile Number *</label>
+            <input type="tel" id="phone" name="phone" placeholder="082 123 4567"
+                   value="${savedAddress.phone || currentUser?.phone || ''}" required>
+            <span class="form-hint">The courier will SMS you before delivery.</span>
           </div>
-          
-          <div class="form-group">
-            <label for="phone">Phone Number</label>
-            <input type="tel" id="phone" name="phone" 
-                   value="${savedAddress.phone || currentUser?.phone || ''}">
+
+          <input type="hidden" id="country" name="country" value="ZA">
+
+          <h4 style="margin: 26px 0 14px; font-size: 1rem;">Delivery Option</h4>
+          <div class="payment-methods">
+            ${Marketplace.DELIVERY_OPTIONS.map((option, index) => {
+              const fee = option.fee === null ? Money.deliveryFee(subtotal) : option.fee;
+              const selected = (this.orderData.deliveryOption || 'standard') === option.id;
+              return `
+                <div class="payment-method ${selected ? 'selected' : ''}" data-delivery="${option.id}">
+                  <div class="payment-method-header">
+                    <input type="radio" id="delivery_${option.id}" name="deliveryOption"
+                           value="${option.id}" ${selected ? 'checked' : ''}>
+                    <label for="delivery_${option.id}">${option.label}</label>
+                    <span class="item-total">${fee === 0 ? 'FREE' : Money.format(fee)}</span>
+                  </div>
+                  <p class="form-hint" style="margin-left: 24px;">${option.description}</p>
+                </div>
+              `;
+            }).join('')}
           </div>
         </form>
       </div>
@@ -200,62 +229,93 @@ class CheckoutManager {
   }
 
   /**
+   * Delivery fee for the selected option. Standard delivery follows the
+   * free-over-threshold rule; the others are flat rates.
+   */
+  getDeliveryFee(subtotal) {
+    const option = Marketplace.DELIVERY_OPTIONS
+      .find(o => o.id === (this.orderData.deliveryOption || 'standard'));
+
+    if (!option || option.fee === null) {
+      return Money.deliveryFee(subtotal);
+    }
+    return option.fee;
+  }
+
+  getDeliveryLabel() {
+    const option = Marketplace.DELIVERY_OPTIONS
+      .find(o => o.id === (this.orderData.deliveryOption || 'standard'));
+    return option ? option.label : 'Standard courier';
+  }
+
+  getPaymentMethodLabel(id) {
+    const method = Marketplace.PAYMENT_METHODS.find(m => m.id === id);
+    return method ? method.label : 'Debit or credit card';
+  }
+
+  /**
    * Render payment method step
    */
   renderPaymentStep() {
+    const selectedMethod = this.orderData.paymentMethod || 'card';
+
+    // Only card payments collect details inline; the rest hand off elsewhere
+    const detailsFor = (id) => {
+      if (id === 'card') {
+        return `
+          <div class="form-group">
+            <label for="cardNumber">Card Number *</label>
+            <input type="text" id="cardNumber" name="cardNumber"
+                   placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="expiryDate">Expiry Date *</label>
+              <input type="text" id="expiryDate" name="expiryDate"
+                     placeholder="MM/YY" maxlength="5" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label for="cvv">CVV *</label>
+              <input type="text" id="cvv" name="cvv"
+                     placeholder="123" maxlength="4" inputmode="numeric">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cardName">Name on Card *</label>
+            <input type="text" id="cardName" name="cardName">
+          </div>
+        `;
+      }
+      if (id === 'eft') {
+        return '<p>You will be redirected to your bank to approve the payment. Funds clear immediately.</p>';
+      }
+      if (id === 'snapscan') {
+        return '<p>A QR code appears on the next screen. Scan it with SnapScan or Zapper to pay.</p>';
+      }
+      return '<p>Have the exact amount ready. The driver cannot give change for notes over R200.</p>';
+    };
+
     return `
       <div class="checkout-step payment-step">
         <h3>Payment Method</h3>
         <div class="payment-methods">
-          <div class="payment-method ${this.orderData.paymentMethod === 'credit_card' ? 'selected' : ''}" 
-               data-method="credit_card">
-            <div class="payment-method-header">
-              <input type="radio" name="paymentMethod" value="credit_card" 
-                     ${this.orderData.paymentMethod === 'credit_card' ? 'checked' : ''}>
-              <label>Credit Card</label>
-              <div class="card-icons">
-                <i class="fab fa-cc-visa"></i>
-                <i class="fab fa-cc-mastercard"></i>
-                <i class="fab fa-cc-amex"></i>
-              </div>
-            </div>
-            <div class="payment-method-details">
-              <div class="form-group">
-                <label for="cardNumber">Card Number *</label>
-                <input type="text" id="cardNumber" name="cardNumber" 
-                       placeholder="1234 5678 9012 3456" maxlength="19">
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="expiryDate">Expiry Date *</label>
-                  <input type="text" id="expiryDate" name="expiryDate" 
-                         placeholder="MM/YY" maxlength="5">
-                </div>
-                <div class="form-group">
-                  <label for="cvv">CVV *</label>
-                  <input type="text" id="cvv" name="cvv" 
-                         placeholder="123" maxlength="4">
+          ${Marketplace.PAYMENT_METHODS.map(method => `
+            <div class="payment-method ${selectedMethod === method.id ? 'selected' : ''}"
+                 data-method="${method.id}">
+              <div class="payment-method-header">
+                <input type="radio" name="paymentMethod" value="${method.id}"
+                       id="pay_${method.id}" ${selectedMethod === method.id ? 'checked' : ''}>
+                <label for="pay_${method.id}">${method.label}</label>
+                <div class="card-icons">
+                  ${method.icons.map(icon => `<i class="${icon}"></i>`).join('')}
                 </div>
               </div>
-              <div class="form-group">
-                <label for="cardName">Name on Card *</label>
-                <input type="text" id="cardName" name="cardName">
+              <div class="payment-method-details">
+                <p class="form-hint" style="margin-bottom: 14px;">${method.description}</p>
+                ${detailsFor(method.id)}
               </div>
             </div>
-          </div>
-          
-          <div class="payment-method ${this.orderData.paymentMethod === 'paypal' ? 'selected' : ''}" 
-               data-method="paypal">
-            <div class="payment-method-header">
-              <input type="radio" name="paymentMethod" value="paypal" 
-                     ${this.orderData.paymentMethod === 'paypal' ? 'checked' : ''}>
-              <label>PayPal</label>
-              <i class="fab fa-paypal"></i>
-            </div>
-            <div class="payment-method-details">
-              <p>You will be redirected to PayPal to complete your payment.</p>
-            </div>
-          </div>
+          `).join('')}
         </div>
       </div>
     `;
@@ -267,9 +327,8 @@ class CheckoutManager {
   renderReviewStep() {
     const cartItems = this.cartManager.getItems();
     const subtotal = this.cartManager.getSubtotal();
-    const tax = subtotal * 0.08; // 8% tax
-    const shipping = subtotal > 100 ? 0 : 9.99; // Free shipping over $100
-    const total = subtotal + tax + shipping;
+    // Catalogue prices include VAT, so VAT is broken out of the total
+    const totals = Money.breakdown(subtotal, this.getDeliveryFee(subtotal));
 
     const itemsHtml = cartItems.map(item => `
       <div class="review-item">
@@ -280,7 +339,7 @@ class CheckoutManager {
           <div class="item-name">${item.name}</div>
           <div class="item-quantity">Qty: ${item.quantity}</div>
         </div>
-        <div class="item-price">$${(item.price * item.quantity).toFixed(2)}</div>
+        <div class="item-price">${Money.format((item.price * item.quantity))}</div>
       </div>
     `).join('');
 
@@ -289,48 +348,49 @@ class CheckoutManager {
         <h3>Order Review</h3>
         
         <div class="review-section">
-          <h4>Shipping Address</h4>
+          <h4>Delivery Address</h4>
           <div class="address-summary">
             ${this.orderData.shippingAddress.firstName} ${this.orderData.shippingAddress.lastName}<br>
             ${this.orderData.shippingAddress.street}<br>
+            ${this.orderData.shippingAddress.suburb ? `${this.orderData.shippingAddress.suburb}<br>` : ''}
             ${this.orderData.shippingAddress.city}, ${this.orderData.shippingAddress.state} ${this.orderData.shippingAddress.zipCode}<br>
-            ${this.orderData.shippingAddress.country}
+            South Africa
             ${this.orderData.shippingAddress.phone ? `<br>Phone: ${this.orderData.shippingAddress.phone}` : ''}
           </div>
         </div>
-        
+
         <div class="review-section">
           <h4>Payment Method</h4>
           <div class="payment-summary">
-            ${this.orderData.paymentMethod === 'credit_card' ? 'Credit Card' : 'PayPal'}
+            ${this.getPaymentMethodLabel(this.orderData.paymentMethod)}
           </div>
         </div>
-        
+
         <div class="review-section">
           <h4>Order Items</h4>
           <div class="review-items">
             ${itemsHtml}
           </div>
         </div>
-        
+
         <div class="review-section">
           <h4>Order Summary</h4>
           <div class="order-summary">
             <div class="summary-row">
               <span>Subtotal:</span>
-              <span>$${subtotal.toFixed(2)}</span>
+              <span>${Money.format(totals.subtotal)}</span>
             </div>
             <div class="summary-row">
-              <span>Tax:</span>
-              <span>$${tax.toFixed(2)}</span>
-            </div>
-            <div class="summary-row">
-              <span>Shipping:</span>
-              <span>${shipping === 0 ? 'FREE' : '$' + shipping.toFixed(2)}</span>
+              <span>Delivery (${this.getDeliveryLabel()}):</span>
+              <span>${totals.freeDelivery ? 'FREE' : Money.format(totals.delivery)}</span>
             </div>
             <div class="summary-row total">
               <span>Total:</span>
-              <span>$${total.toFixed(2)}</span>
+              <span>${Money.format(totals.total)}</span>
+            </div>
+            <div class="summary-row">
+              <span>Includes VAT (${(Money.VAT_RATE * 100).toFixed(0)}%):</span>
+              <span>${Money.format(totals.vat)}</span>
             </div>
           </div>
         </div>
@@ -383,14 +443,17 @@ class CheckoutManager {
       placeOrderBtn.addEventListener('click', () => this.placeOrder(modal));
     }
 
-    // Payment method selection
-    const paymentMethods = modal.querySelectorAll('.payment-method');
-    paymentMethods.forEach(method => {
-      method.addEventListener('click', () => {
-        paymentMethods.forEach(m => m.classList.remove('selected'));
-        method.classList.add('selected');
-        const radio = method.querySelector('input[type="radio"]');
-        if (radio) radio.checked = true;
+    // Radio-card selection. Payment methods and delivery options share the
+    // same card markup, so each group is scoped to its own step.
+    ['.payment-step .payment-method', '.shipping-step .payment-method'].forEach(selector => {
+      const cards = modal.querySelectorAll(selector);
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          cards.forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          const radio = card.querySelector('input[type="radio"]');
+          if (radio) radio.checked = true;
+        });
       });
     });
 
@@ -480,19 +543,35 @@ class CheckoutManager {
     }
 
     // Validate required fields
-    const requiredFields = ['firstName', 'lastName', 'street', 'city', 'state', 'zipCode', 'country'];
+    const labels = {
+      firstName: 'First name', lastName: 'Last name', street: 'Street address',
+      city: 'City or town', state: 'Province', zipCode: 'Postal code', phone: 'Mobile number'
+    };
+    const requiredFields = ['firstName', 'lastName', 'street', 'city', 'state', 'zipCode', 'phone'];
     for (const field of requiredFields) {
       if (!shippingData[field]) {
-        this.notificationManager.show(`${field.replace(/([A-Z])/g, ' $1').toLowerCase()} is required`, 'error');
+        this.notificationManager.show(`${labels[field]} is required`, 'error');
         return false;
       }
     }
 
-    // Validate ZIP code format
-    if (shippingData.country === 'US' && !/^\d{5}(-\d{4})?$/.test(shippingData.zipCode)) {
-      this.notificationManager.show('Please enter a valid ZIP code', 'error');
+    // South African postal codes are four digits
+    if (!Marketplace.isValidPostalCode(shippingData.zipCode)) {
+      this.notificationManager.show('Postal code must be 4 digits, for example 8001', 'error');
       return false;
     }
+
+    if (!Marketplace.isValidPhone(shippingData.phone)) {
+      this.notificationManager.show('Enter a valid SA mobile number, for example 082 123 4567', 'error');
+      return false;
+    }
+
+    shippingData.phone = Marketplace.normalisePhone(shippingData.phone);
+    shippingData.country = 'ZA';
+
+    // Remember the chosen delivery option
+    const delivery = form.querySelector('input[name="deliveryOption"]:checked');
+    this.orderData.deliveryOption = delivery ? delivery.value : 'standard';
 
     // Save shipping data
     this.orderData.shippingAddress = shippingData;
@@ -511,8 +590,17 @@ class CheckoutManager {
 
     this.orderData.paymentMethod = selectedMethod.value;
 
-    // Validate credit card details if selected
-    if (selectedMethod.value === 'credit_card') {
+    // Cash on delivery is capped for driver safety
+    if (selectedMethod.value === 'cod') {
+      const subtotal = this.cartManager.getSubtotal();
+      if (Money.breakdown(subtotal, this.getDeliveryFee(subtotal)).total > 2000) {
+        this.notificationManager.show('Cash on delivery is only available on orders under R2 000', 'error');
+        return false;
+      }
+    }
+
+    // Validate card details if selected
+    if (selectedMethod.value === 'card') {
       const cardNumber = modal.querySelector('#cardNumber').value.replace(/\s/g, '');
       const expiryDate = modal.querySelector('#expiryDate').value;
       const cvv = modal.querySelector('#cvv').value;
@@ -608,7 +696,7 @@ class CheckoutManager {
           <h4>Order Summary</h4>
           <div class="summary-row">
             <span>Total Amount:</span>
-            <span>$${order.totalAmount.toFixed(2)}</span>
+            <span>${Money.format(order.totalAmount)}</span>
           </div>
           <div class="summary-row">
             <span>Status:</span>
@@ -690,7 +778,7 @@ class CheckoutManager {
           </div>
         </div>
         <div class="order-details">
-          <div class="order-total">$${order.totalAmount.toFixed(2)}</div>
+          <div class="order-total">${Money.format(order.totalAmount)}</div>
           <div class="order-items-count">${order.items.length} item${order.items.length !== 1 ? 's' : ''}</div>
           ${order.trackingNumber ? `<div class="tracking-number">Tracking: ${order.trackingNumber}</div>` : ''}
         </div>
@@ -785,9 +873,9 @@ class CheckoutManager {
         <div class="item-info">
           <div class="item-name">${item.product.name}</div>
           <div class="item-quantity">Quantity: ${item.quantity}</div>
-          <div class="item-price">$${item.price.toFixed(2)} each</div>
+          <div class="item-price">${Money.format(item.price)} each</div>
         </div>
-        <div class="item-total">$${(item.price * item.quantity).toFixed(2)}</div>
+        <div class="item-total">${Money.format((item.price * item.quantity))}</div>
       </div>
     `).join('');
 
@@ -841,7 +929,7 @@ class CheckoutManager {
           
           <div class="info-section">
             <h3>Order Total</h3>
-            <div class="total-amount">$${order.totalAmount.toFixed(2)}</div>
+            <div class="total-amount">${Money.format(order.totalAmount)}</div>
           </div>
         </div>
       </div>
