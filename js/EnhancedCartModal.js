@@ -11,22 +11,20 @@ class EnhancedCartModal {
         this.currentModal = null;
         this.keydownHandler = null;
 
-        // Tax rate (8.5% for demo)
-        this.TAX_RATE = 0.085;
-
-        // Free shipping threshold
-        this.FREE_SHIPPING_THRESHOLD = 100;
-        this.SHIPPING_COST = 15;
+        // Pricing rules live in Money so the cart, checkout and emails agree
+        this.TAX_RATE = Money.VAT_RATE;
+        this.FREE_SHIPPING_THRESHOLD = Money.FREE_DELIVERY_THRESHOLD;
+        this.SHIPPING_COST = Money.DELIVERY_FEE;
     }
 
-    // Calculate tax
+    // VAT already contained in the (inclusive) subtotal
     calculateTax(subtotal) {
-        return subtotal * this.TAX_RATE;
+        return Money.vatPortion(subtotal);
     }
 
-    // Calculate shipping
+    // Calculate delivery
     calculateShipping(subtotal) {
-        return subtotal >= this.FREE_SHIPPING_THRESHOLD ? 0 : this.SHIPPING_COST;
+        return Money.deliveryFee(subtotal);
     }
 
     // Get cart sync status indicator
@@ -173,7 +171,7 @@ class EnhancedCartModal {
                 </div>
                 <div class="item-details">
                     <h4>${item.name}</h4>
-                    <p class="item-price">$${item.price.toFixed(2)} each</p>
+                    <p class="item-price">${Money.format(item.price)} each</p>
                     ${item.inventory !== undefined ? `
                         <p class="item-stock ${item.inventory < 5 ? 'low-stock' : ''}">
                             ${item.inventory} in stock
@@ -207,7 +205,7 @@ class EnhancedCartModal {
                 </div>
                 <div class="item-total">
                     <span class="total-label">Total:</span>
-                    <span class="total-amount">$${(item.price * item.quantity).toFixed(2)}</span>
+                    <span class="total-amount">${Money.format((item.price * item.quantity))}</span>
                 </div>
                 <button class="remove-item" 
                         data-product-id="${item.id}"
@@ -219,40 +217,44 @@ class EnhancedCartModal {
         `;
     }
 
-    // Generate summary HTML
+    // Generate summary HTML.
+    // Prices are quoted VAT-inclusive, so VAT is shown as part of the total
+    // rather than added on top.
     generateSummaryHTML(subtotal, tax, shipping, total, itemCount) {
+        const totals = Money.breakdown(subtotal, shipping);
+
         return `
             <div class="summary-section">
                 <div class="summary-row">
-                    <span>Subtotal (${itemCount} items):</span>
-                    <span>$${subtotal.toFixed(2)}</span>
-                </div>
-                <div class="summary-row">
-                    <span>Tax (${(this.TAX_RATE * 100).toFixed(1)}%):</span>
-                    <span>$${tax.toFixed(2)}</span>
+                    <span>Subtotal (${itemCount} item${itemCount === 1 ? '' : 's'}):</span>
+                    <span>${Money.format(totals.subtotal)}</span>
                 </div>
                 <div class="summary-row shipping">
-                    <span>Shipping:</span>
-                    <span class="${shipping === 0 ? 'free-shipping' : ''}">
-                        ${shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}
+                    <span>Delivery:</span>
+                    <span class="${totals.freeDelivery ? 'free-shipping' : ''}">
+                        ${totals.freeDelivery ? 'FREE' : Money.format(totals.delivery)}
                     </span>
                 </div>
-                ${shipping > 0 ? `
-                    <div class="shipping-notice">
-                        <i class="fas fa-info-circle"></i>
-                        Free shipping on orders over $${this.FREE_SHIPPING_THRESHOLD}
-                    </div>
-                ` : `
+                ${totals.freeDelivery ? `
                     <div class="shipping-notice free">
                         <i class="fas fa-check-circle"></i>
-                        You qualify for free shipping!
+                        Nice — you have earned free delivery.
+                    </div>
+                ` : `
+                    <div class="shipping-notice">
+                        <i class="fas fa-truck"></i>
+                        Add ${Money.format(totals.toFreeDelivery)} more for free delivery
                     </div>
                 `}
             </div>
             <div class="summary-total">
                 <div class="total-row">
                     <span>Total:</span>
-                    <span>$${total.toFixed(2)}</span>
+                    <span>${Money.format(totals.total)}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Includes VAT (${(Money.VAT_RATE * 100).toFixed(0)}%):</span>
+                    <span>${Money.format(totals.vat)}</span>
                 </div>
             </div>
         `;

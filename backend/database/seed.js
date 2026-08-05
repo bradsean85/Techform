@@ -4,154 +4,184 @@ const { Product, User } = require('../models');
 
 const sampleProducts = [
   {
-    name: "Neural Interface Headset",
-    description: "Advanced brain-computer interface for direct neural connectivity",
-    price: 2499.99,
-    category: "neural-tech",
-    icon: "🧠",
-    images: JSON.stringify(["/images/neural-headset-1.jpg", "/images/neural-headset-2.jpg"]),
+    name: "Handwoven Mohair Throw",
+    description: "Loomed in the Karoo from Eastern Cape mohair. Warm, light and made to outlast a few winters on the couch.",
+    price: 1450.00,
+    category: "home-living",
+    icon: "fas fa-couch",
+    images: JSON.stringify([]),
     specifications: JSON.stringify({
-      "Bandwidth": "10 Gbps",
-      "Latency": "< 1ms",
-      "Compatibility": "All major OS",
-      "Battery Life": "24 hours"
+      "Material": "100% Eastern Cape mohair",
+      "Size": "1.4m x 2m",
+      "Care": "Dry clean only",
+      "Made in": "Graaff-Reinet"
     }),
     inventory: 15
   },
   {
-    name: "Quantum Processor Core",
-    description: "Next-generation quantum computing processor for enhanced performance",
-    price: 4999.99,
-    category: "processors",
-    icon: "⚡",
-    images: JSON.stringify(["/images/quantum-core-1.jpg", "/images/quantum-core-2.jpg"]),
+    name: "Rooibos & Honeybush Sampler",
+    description: "Six single-estate blends from the Cederberg, packed within a week of harvest. Caffeine free.",
+    price: 285.00,
+    category: "food-drink",
+    icon: "fas fa-mug-hot",
+    images: JSON.stringify([]),
     specifications: JSON.stringify({
-      "Qubits": "128",
-      "Clock Speed": "5.2 GHz",
-      "Architecture": "Quantum Hybrid",
-      "Power Consumption": "95W"
+      "Contents": "6 x 50g tins",
+      "Origin": "Clanwilliam, Western Cape",
+      "Caffeine": "None",
+      "Shelf life": "24 months"
     }),
-    inventory: 8
+    inventory: 40
   },
   {
-    name: "Holographic Display Matrix",
-    description: "3D holographic display system with gesture control",
-    price: 1899.99,
-    category: "displays",
-    icon: "📺",
-    images: JSON.stringify(["/images/holo-display-1.jpg", "/images/holo-display-2.jpg"]),
+    name: "Beaded Ndebele Wall Piece",
+    description: "Glass-bead panel made by a womens collective outside Siyabuswa. Every piece is one of one.",
+    price: 2100.00,
+    category: "art-craft",
+    icon: "fas fa-palette",
+    images: JSON.stringify([]),
     specifications: JSON.stringify({
-      "Resolution": "8K x 4K",
-      "Refresh Rate": "120 Hz",
-      "Viewing Angle": "360°",
-      "Gesture Recognition": "Yes"
+      "Size": "60cm x 40cm",
+      "Materials": "Glass beads on canvas",
+      "Mounting": "Ready to hang",
+      "Made in": "Mpumalanga"
     }),
-    inventory: 12
+    inventory: 4
   },
   {
-    name: "Cybernetic Arm Enhancement",
-    description: "Prosthetic arm with enhanced strength and precision control",
-    price: 15999.99,
-    category: "cybernetics",
-    icon: "🦾",
-    images: JSON.stringify(["/images/cyber-arm-1.jpg", "/images/cyber-arm-2.jpg"]),
+    name: "Leather Veldskoen — Tan",
+    description: "Full-grain leather with a stitched sole. Stiff for a week, then yours for years.",
+    price: 1290.00,
+    category: "fashion",
+    icon: "fas fa-shoe-prints",
+    images: JSON.stringify([]),
     specifications: JSON.stringify({
-      "Strength Multiplier": "10x",
-      "Precision": "0.1mm",
-      "Battery Life": "72 hours",
-      "Material": "Titanium Alloy"
+      "Upper": "Full-grain leather",
+      "Sole": "Stitched rubber",
+      "Sizes": "UK 4 - 12",
+      "Made in": "Cape Town"
     }),
-    inventory: 3
+    inventory: 22
   },
   {
-    name: "Data Storage Implant",
-    description: "Subcutaneous data storage device with biometric security",
-    price: 899.99,
-    category: "storage",
-    icon: "💾",
-    images: JSON.stringify(["/images/data-implant-1.jpg", "/images/data-implant-2.jpg"]),
+    name: "Marula & Baobab Body Oil",
+    description: "Cold-pressed marula with baobab, bottled in Limpopo. Unscented, vegan and not tested on animals.",
+    price: 340.00,
+    category: "beauty-wellness",
+    icon: "fas fa-spa",
+    images: JSON.stringify([]),
     specifications: JSON.stringify({
-      "Capacity": "10 TB",
-      "Transfer Rate": "1 GB/s",
-      "Security": "Biometric Lock",
-      "Biocompatibility": "Grade A"
+      "Volume": "150ml",
+      "Ingredients": "Marula oil, baobab oil, vitamin E",
+      "Scent": "Unscented",
+      "Vegan": "Yes"
     }),
-    inventory: 25
+    inventory: 60
   },
   {
-    name: "Augmented Reality Contacts",
-    description: "Smart contact lenses with AR overlay and eye tracking",
-    price: 1299.99,
-    category: "ar-vr",
-    icon: "👁️",
-    images: JSON.stringify(["/images/ar-contacts-1.jpg", "/images/ar-contacts-2.jpg"]),
+    name: "Braai Grid & Tongs Set",
+    description: "Stainless hinged grid with hardwood-handled tongs. Fits most standard braai stands.",
+    price: 690.00,
+    category: "sport-outdoor",
+    icon: "fas fa-fire",
+    images: JSON.stringify([]),
     specifications: JSON.stringify({
-      "Display Resolution": "4K per eye",
-      "Field of View": "120°",
-      "Battery Life": "16 hours",
-      "Eye Tracking": "Yes"
-    }),
-    inventory: 20
-  },
-  {
-    name: "Neon Pulse Gaming Rig",
-    description: "High-performance gaming system with RGB liquid cooling",
-    price: 3499.99,
-    category: "gaming",
-    icon: "🎮",
-    images: JSON.stringify(["/images/gaming-rig-1.jpg", "/images/gaming-rig-2.jpg"]),
-    specifications: JSON.stringify({
-      "CPU": "Intel i9-13900K",
-      "GPU": "RTX 4090",
-      "RAM": "32GB DDR5",
-      "Storage": "2TB NVMe SSD"
-    }),
-    inventory: 5
-  },
-  {
-    name: "Biometric Security Scanner",
-    description: "Advanced multi-modal biometric authentication device",
-    price: 799.99,
-    category: "security",
-    icon: "🔒",
-    images: JSON.stringify(["/images/bio-scanner-1.jpg", "/images/bio-scanner-2.jpg"]),
-    specifications: JSON.stringify({
-      "Scan Types": "Fingerprint, Iris, Voice",
-      "Accuracy": "99.9%",
-      "Response Time": "< 0.5s",
-      "Connectivity": "USB-C, Wireless"
+      "Grid": "40cm x 30cm stainless steel",
+      "Tongs": "45cm, kiaat handle",
+      "Dishwasher safe": "Grid only",
+      "Warranty": "2 years"
     }),
     inventory: 18
   },
   {
-    name: "Plasma Energy Cell",
-    description: "Compact fusion-powered energy storage unit",
-    price: 2199.99,
-    category: "power",
-    icon: "⚡",
-    images: JSON.stringify(["/images/plasma-cell-1.jpg", "/images/plasma-cell-2.jpg"]),
+    name: "Shweshwe Cotton Apron",
+    description: "Three Cats shweshwe with an adjustable neck strap and two deep front pockets.",
+    price: 395.00,
+    category: "home-living",
+    icon: "fas fa-kitchen-set",
+    images: JSON.stringify([]),
     specifications: JSON.stringify({
-      "Capacity": "50 kWh",
-      "Output": "10 kW continuous",
-      "Lifespan": "20 years",
-      "Safety Rating": "Class A+"
+      "Fabric": "100% cotton shweshwe",
+      "Fit": "One size, adjustable",
+      "Care": "Machine wash cold",
+      "Made in": "Durban"
     }),
-    inventory: 7
+    inventory: 30
   },
   {
-    name: "Synthetic Skin Patch",
-    description: "Self-healing synthetic skin with haptic feedback",
-    price: 1599.99,
-    category: "cybernetics",
-    icon: "🧬",
-    images: JSON.stringify(["/images/skin-patch-1.jpg", "/images/skin-patch-2.jpg"]),
+    name: "Wire & Bead Guinea Fowl",
+    description: "Hand-bent wire sculpture wrapped in seed beads. A Cape Town roadside classic, made properly.",
+    price: 480.00,
+    category: "art-craft",
+    icon: "fas fa-dove",
+    images: JSON.stringify([]),
     specifications: JSON.stringify({
-      "Material": "Bio-compatible polymer",
-      "Sensitivity": "Human-level touch",
-      "Self-repair": "Yes",
-      "Integration": "Neural interface ready"
+      "Height": "35cm",
+      "Materials": "Galvanised wire, glass seed beads",
+      "Indoor / outdoor": "Both",
+      "Made in": "Western Cape"
     }),
-    inventory: 12
+    inventory: 25
+  },
+  {
+    name: "Amarula Fudge Box",
+    description: "Slow-boiled cream fudge with a proper knock of Amarula. Twelve pieces, boxed for gifting.",
+    price: 165.00,
+    category: "food-drink",
+    icon: "fas fa-cookie-bite",
+    images: JSON.stringify([]),
+    specifications: JSON.stringify({
+      "Contents": "12 pieces, 320g",
+      "Contains": "Dairy, alcohol (2%)",
+      "Age restriction": "18+",
+      "Shelf life": "8 weeks"
+    }),
+    inventory: 45
+  },
+  {
+    name: "Canvas Cooler Bag — 24 Can",
+    description: "Waxed canvas with a leather strap and a foil-lined interior. Holds ice for about eight hours.",
+    price: 850.00,
+    category: "sport-outdoor",
+    icon: "fas fa-bag-shopping",
+    images: JSON.stringify([]),
+    specifications: JSON.stringify({
+      "Capacity": "24 cans",
+      "Ice retention": "8 hours",
+      "Exterior": "Waxed canvas",
+      "Strap": "Leather, adjustable"
+    }),
+    inventory: 20
+  },
+  {
+    name: "Protea Seed Growing Kit",
+    description: "King protea seeds, coir plugs and a fynbos-friendly feed. Instructions for Highveld and coastal.",
+    price: 250.00,
+    category: "garden-diy",
+    icon: "fas fa-seedling",
+    images: JSON.stringify([]),
+    specifications: JSON.stringify({
+      "Contains": "20 seeds, 20 plugs, 200g feed",
+      "Germination": "4 - 8 weeks",
+      "Best sown": "Autumn",
+      "Difficulty": "Intermediate"
+    }),
+    inventory: 35
+  },
+  {
+    name: "Solar Power Bank 20 000mAh",
+    description: "Load-shedding kit essential. Charges two devices at once and tops up in the sun over a weekend.",
+    price: 599.00,
+    category: "electronics",
+    icon: "fas fa-battery-full",
+    images: JSON.stringify([]),
+    specifications: JSON.stringify({
+      "Capacity": "20 000mAh",
+      "Outputs": "2 x USB-A, 1 x USB-C",
+      "Solar top-up": "Yes",
+      "Warranty": "12 months"
+    }),
+    inventory: 50
   }
 ];
 
@@ -189,7 +219,7 @@ async function seedDatabase() {
         password: 'customer123',
         firstName: 'Test',
         lastName: 'Customer',
-        phone: '+1-555-0123',
+        phone: '+27821234567',
         isAdmin: false
       });
       console.log('✓ Test customer created:', customerUser.email);

@@ -21,15 +21,59 @@ class ProductManager {
     this.loadProducts();
   }
 
-  // Setup search UI
+  // Setup search UI. The header carries a permanent search field on pages
+  // that have one; older pages fall back to the icon-toggled input.
   setupSearchUI() {
+    const headerSearch = document.getElementById('siteSearch');
+
+    if (headerSearch) {
+      this.searchInput = headerSearch;
+
+      headerSearch.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value;
+        this.debounceSearch();
+      });
+
+      headerSearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          this.performSearch();
+          this.scrollToResults();
+        }
+      });
+
+      const button = document.getElementById('siteSearchBtn');
+      if (button) {
+        button.addEventListener('click', () => {
+          this.performSearch();
+          this.scrollToResults();
+        });
+      }
+      return;
+    }
+
     const searchIcon = document.querySelector('.fa-search');
     if (searchIcon) {
-      // Replace simple click with proper search input
       searchIcon.addEventListener('click', () => {
         this.toggleSearchInput();
       });
     }
+  }
+
+  // Bring the grid into view after a search from the header
+  scrollToResults() {
+    const products = document.getElementById('products');
+    if (products) {
+      products.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // Filter to a category from outside the filter strip (e.g. the nav)
+  selectCategory(category) {
+    this.currentFilters.category = category === 'all' ? null : category;
+    this.createFilterButtons();
+    this.applyFilters();
+    this.scrollToResults();
   }
 
   // Toggle search input visibility
@@ -123,8 +167,8 @@ class ProductManager {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = category === 'all'
-        ? 'All products'
-        : category.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        ? 'Everything'
+        : Marketplace.categoryLabel(category);
       button.className = 'filter-button';
       button.dataset.category = category;
 
@@ -226,67 +270,67 @@ class ProductManager {
     this.showLoading(false);
   }
 
-  // Get fallback products
+  // Offline fallback so the grid is never empty if the API is unreachable
   getFallbackProducts() {
     return [
       {
         id: 1,
-        name: "NEURAL AUDIO LINK",
-        description: "Direct neural interface earbuds with quantum noise cancellation and 72-hour bio-battery",
-        price: 1999.99,
-        icon: "fas fa-brain",
-        category: "neural",
+        name: "Handwoven Mohair Throw",
+        description: "Loomed in the Karoo from Eastern Cape mohair. Warm, light and made to outlast a few winters.",
+        price: 1450,
+        icon: "fas fa-couch",
+        category: "home-living",
         inventory: 15,
         isActive: true
       },
       {
         id: 2,
-        name: "BIOMETRIC SYNC WATCH",
-        description: "Cybernetic wrist interface with real-time vitals monitoring and AR projection",
-        price: 2999.99,
-        icon: "fas fa-heartbeat",
-        category: "biometric",
-        inventory: 8,
+        name: "Rooibos & Honeybush Sampler",
+        description: "Six single-estate blends from Clanwilliam, packed the week they were harvested.",
+        price: 285,
+        icon: "fas fa-mug-hot",
+        category: "food-drink",
+        inventory: 40,
         isActive: true
       },
       {
         id: 3,
-        name: "QUANTUM POWER CELL",
-        description: "Miniaturized fusion reactor with wireless energy transmission and EMP shielding",
-        price: 799.99,
-        icon: "fas fa-atom",
-        category: "quantum",
-        inventory: 25,
+        name: "Beaded Ndebele Wall Piece",
+        description: "Glass-bead panel made by a collective outside Mpumalanga. Every piece is one of one.",
+        price: 2100,
+        icon: "fas fa-palette",
+        category: "art-craft",
+        inventory: 4,
         isActive: true
       },
       {
         id: 4,
-        name: "HOLO-REC IMPLANT",
-        description: "Retinal implant camera with 8K holographic recording and memory encryption",
-        price: 4999.99,
-        icon: "fas fa-eye",
-        category: "holo",
-        inventory: 3,
+        name: "Leather Veldskoen — Tan",
+        description: "Full-grain leather, stitched sole, broken in by about the third wear.",
+        price: 1290,
+        icon: "fas fa-shirt",
+        category: "fashion",
+        inventory: 22,
         isActive: true
       },
       {
         id: 5,
-        name: "TACTILE INTERFACE DECK",
-        description: "Haptic feedback keyboard with neural response keys and quantum encryption",
-        price: 1299.99,
-        icon: "fas fa-microchip",
-        category: "tactile",
-        inventory: 12,
+        name: "Marula & Baobab Body Oil",
+        description: "Cold-pressed marula with baobab, bottled in Limpopo. Unscented and vegan.",
+        price: 340,
+        icon: "fas fa-spa",
+        category: "beauty-wellness",
+        inventory: 60,
         isActive: true
       },
       {
         id: 6,
-        name: "WIRELESS ENERGY MATRIX",
-        description: "Ambient energy harvesting pad with quantum field manipulation technology",
-        price: 399.99,
-        icon: "fas fa-bolt",
-        category: "wireless",
-        inventory: 20,
+        name: "Braai Grid & Tongs Set",
+        description: "Stainless hinged grid with hardwood-handled tongs. Fits most standard braai stands.",
+        price: 690,
+        icon: "fas fa-fire",
+        category: "sport-outdoor",
+        inventory: 18,
         isActive: true
       }
     ];
@@ -378,7 +422,7 @@ class ProductManager {
       <h3>${name}</h3>
       <p>${this.escapeHtml(product.description)}</p>
       <div class="product-meta">
-        <span class="product-price">$${Number(product.price).toFixed(2)}</span>
+        <span class="product-price">${Money.format(Number(product.price))}</span>
         ${product.merchantName
           ? `<span class="product-seller">by <strong>${this.escapeHtml(product.merchantName)}</strong></span>`
           : ''}
@@ -507,7 +551,7 @@ class ProductManager {
               ? `<img src="${this.escapeHtml(image)}" alt="${name}">`
               : this.iconMarkup(product)}
           </div>
-          <div class="modal-price">$${Number(product.price).toFixed(2)}</div>
+          <div class="modal-price">${Money.format(Number(product.price))}</div>
           ${product.merchantName
             ? `<p class="product-seller">Sold by <strong>${this.escapeHtml(product.merchantName)}</strong></p>`
             : ''}

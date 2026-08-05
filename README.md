@@ -1,24 +1,38 @@
 # Techform
 
-Techform - Ecommerce Platform
+Kaya Market - a South African online marketplace
 
-A futuristic ecommerce platform specializing in cyberpunk-themed tech gadgets and cybernetic enhancements, featuring a dark, neon-lit aesthetic that immerses users in a dystopian shopping experience.
+A general marketplace where anyone in South Africa can buy and sell — homeware, fashion,
+food, craft, garden, electronics and everything in between. Prices in Rand including VAT,
+nationwide courier delivery, and the payment methods local shoppers actually use.
 
 🎯 Project Overview
-Techform (branded as NEXUS TECH) is a complete ecommerce solution with a unique cyberpunk aesthetic. The platform offers a full-featured shopping experience from product browsing to checkout, with a focus on immersive design and seamless user experience.
+Kaya Market is a full marketplace: shoppers browse and check out, sellers list their own
+products through a reviewed submission flow, and an admin team approves what goes live.
+The look is warm and editorial rather than clinical — earth tones, serif headings and
+large photography.
 
 Target Audience
-Tech enthusiasts interested in futuristic gadgets
-Cyberpunk culture fans
-Gamers and sci-fi enthusiasts
-Early adopters of emerging technologies
+Shoppers across all nine provinces
+Independent sellers, small businesses and makers
+Anyone with stock to move, from a garage full to a single handmade item
+
+🇿🇦 South African specifics
+Currency: all prices in South African Rand, formatted R1 234,56
+VAT: 15%, quoted inclusive per local retail practice — VAT is broken out of the total,
+never added on top at checkout
+Delivery: flat R79 national courier, free over R1 000, R149 express, or R45 to a Pargo
+pickup point
+Addresses: nine-province dropdown, four-digit postal codes, +27 mobile validation
+Payments: card, Instant EFT, SnapScan/Zapper, and cash on delivery (capped at R2 000)
+
 🏪 Marketplace: merchant submissions
-Merchants can sign up and sell their own products through a review workflow.
+Anyone can sign up and sell through a review workflow.
 
 Seller side (`sell.html`)
 - Apply in one form — creates both the login and the seller profile (`POST /api/merchants/apply`)
-- Submit a product with name, description, price, category, stock, SKU, optional JSON specs,
-  and up to 6 images via drag-and-drop upload (5MB each)
+- List an item with name, description, price in Rand, category, stock, SKU, optional JSON
+  specs, and up to 6 photos via drag-and-drop upload (5MB each)
 - Track every submission's status, revise rejected listings (which returns them to the queue),
   or withdraw anything that is not yet live
 - Edit the public business profile shown next to their products
@@ -63,7 +77,7 @@ Analytics and Reporting System: Complete business intelligence platform
 - Professional analytics dashboard with Chart.js integration and responsive design
 Email Notifications: Order confirmations and status updates with cyberpunk templates
 Modular Frontend: ES6 class architecture with event-driven communication
-Cyberpunk Theme: Consistent neon styling throughout including admin interface
+Warm Editorial Theme: Earth-toned palette and serif headings, consistent across storefront, seller portal and admin
 Responsive Design: Mobile-first approach with touch-friendly interactions
 🛠️ Technology Stack
 Backend
@@ -74,9 +88,11 @@ bcrypt: Industry standard for password hashing
 Frontend
 Vanilla HTML/CSS/JS: No framework overhead, direct control over styling
 ES6 Classes: Modular component system with event-driven architecture
-Custom CSS: Editorial design system in styles.css — warm off-white canvas, Space Grotesk display
-type over Inter, gradient accents, scroll-reveal motion (js/SiteMotion.js), and full-bleed
-imagery. Shared by the storefront, the seller portal, and the admin dashboard.
+Custom CSS: Editorial design system in styles.css — warm cream canvas, Fraunces serif display
+type over Inter, terracotta and ochre accents, scroll-reveal motion (js/SiteMotion.js), and
+full-bleed imagery. Shared by the storefront, the seller portal and the admin dashboard.
+js/Money.js: Rand formatting and VAT-inclusive order maths, shared by cart, checkout and admin
+js/Marketplace.js: category taxonomy, provinces, payment methods and SA address validation
 
 # Installation
 Prerequisites

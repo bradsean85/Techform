@@ -48,17 +48,12 @@ class UserManager {
 
     this.authButton = document.createElement('div');
     this.authButton.className = 'auth-button';
+    this.authButton.setAttribute('role', 'button');
+    this.authButton.setAttribute('tabindex', '0');
+    this.authButton.setAttribute('aria-label', 'Account');
     this.authButton.innerHTML = '<i class="fas fa-user"></i>';
-    
-    this.authButton.style.cssText = `
-      cursor: pointer;
-      font-size: 1.3rem;
-      transition: all 0.3s ease;
-      padding: 8px;
-      border-radius: 50%;
-      border: 1px solid transparent;
-      position: relative;
-    `;
+
+    // Appearance comes from the stylesheet so it matches the other nav icons
 
     this.authButton.addEventListener('click', () => {
       if (this.isAuthenticated) {
@@ -68,25 +63,9 @@ class UserManager {
       }
     });
 
-    this.authButton.addEventListener('mouseenter', () => {
-      this.authButton.style.color = 'var(--neon-cyan)';
-      this.authButton.style.textShadow = '0 0 15px var(--neon-cyan)';
-      this.authButton.style.borderColor = 'var(--neon-cyan)';
-      this.authButton.style.boxShadow = '0 0 15px var(--neon-cyan)';
-      this.authButton.style.transform = 'scale(1.1)';
-    });
-
-    this.authButton.addEventListener('mouseleave', () => {
-      this.authButton.style.color = '';
-      this.authButton.style.textShadow = '';
-      this.authButton.style.borderColor = 'transparent';
-      this.authButton.style.boxShadow = '';
-      this.authButton.style.transform = '';
-    });
-
-    // Insert before search icon
-    const searchIcon = navIcons.querySelector('.fa-search');
-    navIcons.insertBefore(this.authButton, searchIcon);
+    // Sit before the cart so the order reads account, then basket
+    const cartButton = navIcons.querySelector('.cart-button') || navIcons.querySelector('.fa-search');
+    navIcons.insertBefore(this.authButton, cartButton);
   }
 
   // Create authentication modal

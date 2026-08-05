@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-ZA">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS TECH — A marketplace for next-generation hardware</title>
+    <title>Kaya Market — Buy and sell anything, delivered across South Africa</title>
     <meta name="description"
-        content="NEXUS TECH is a curated marketplace for neural interfaces, cybernetics and next-generation hardware — built by independent makers, reviewed before it ships.">
+        content="Kaya Market is a South African marketplace where anyone can sell. Homeware, fashion, food, craft and more — delivered nationwide, paid for the way you already pay.">
     <link rel="stylesheet" href="styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
@@ -16,104 +16,101 @@
     <header class="header">
         <nav class="navbar">
             <div class="nav-brand">
-                <h1><i class="fas fa-microchip"></i> NEXUS TECH</h1>
+                <h1><i class="fas fa-basket-shopping"></i> Kaya Market</h1>
             </div>
             <button class="mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
                 <i class="fas fa-bars"></i>
             </button>
+            <div class="nav-search">
+                <i class="fas fa-search search-icon" aria-hidden="true"></i>
+                <label for="siteSearch" class="visually-hidden">Search the marketplace</label>
+                <input type="search" id="siteSearch" placeholder="Search for anything — biltong, blankets, bikes…">
+                <button type="button" id="siteSearchBtn" aria-label="Search">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
             <ul class="nav-menu">
-                <li><a href="#home">Home</a></li>
                 <li><a href="#products">Shop</a></li>
-                <li><a href="#makers">Makers</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <li class="nav-cta"><a href="sell.html">Sell with us</a></li>
+                <li><a href="#sellers">Sellers</a></li>
+                <li><a href="#help">Help</a></li>
+                <li class="nav-cta"><a href="sell.html">Start selling</a></li>
             </ul>
             <div class="nav-icons">
-                <i class="fas fa-search" aria-label="Search" role="button" tabindex="0"></i>
-                <i class="fas fa-shopping-cart" aria-label="Shopping cart" role="button" tabindex="0"></i>
-                <span class="cart-count">0</span>
+                <span class="cart-button">
+                    <i class="fas fa-shopping-cart" aria-label="Shopping cart" role="button" tabindex="0"></i>
+                    <span class="cart-count">0</span>
+                </span>
             </div>
         </nav>
+
+        <div class="category-bar">
+            <div class="category-bar-inner" id="categoryBar" data-scroll-hint>
+                <!-- Category links are rendered from the shared taxonomy -->
+            </div>
+        </div>
     </header>
 
     <!-- Hero -->
     <section id="home" class="hero">
         <div class="hero-content">
-            <span class="eyebrow">Independent hardware, curated</span>
+            <span class="eyebrow">South Africa's everything market</span>
             <h1>
-                <span class="line"><span>Tomorrow's tech,</span></span>
-                <span class="line"><span>made by people</span></span>
-                <span class="line"><span>you can name.</span></span>
+                <span class="line"><span>Everything you need,</span></span>
+                <span class="line"><span>from people</span></span>
+                <span class="line"><span>down the road.</span></span>
             </h1>
             <p>
-                Every device on NEXUS is built by an independent maker and reviewed by our team
-                before it reaches the shelf. No filler, no drop-shipped clones.
+                Homeware, fashion, food, craft, gear for the garden and everything in between —
+                sold by South Africans, delivered to your door from Gqeberha to Polokwane.
             </p>
             <div class="hero-actions">
-                <a href="#products" class="cta-button"><span>Shop the catalogue</span></a>
-                <a href="sell.html" class="btn btn-ghost"><span>Sell your product</span></a>
+                <a href="#products" class="cta-button"><span>Start shopping</span></a>
+                <a href="sell.html" class="btn btn-ghost"><span>Sell your stuff</span></a>
             </div>
-            <div class="hero-meta">
-                <div class="hero-meta-item">
-                    <strong>48 hrs</strong>
-                    <span>Average review time</span>
-                </div>
-                <div class="hero-meta-item">
-                    <strong>0%</strong>
-                    <span>Listing fee</span>
-                </div>
+            <div class="hero-meta" data-scroll-hint>
                 <div class="hero-meta-item">
                     <strong>Free</strong>
-                    <span>Shipping over $100</span>
+                    <span>Delivery over R1 000</span>
+                </div>
+                <div class="hero-meta-item">
+                    <strong>2–4 days</strong>
+                    <span>Nationwide courier</span>
+                </div>
+                <div class="hero-meta-item">
+                    <strong>EFT &amp; SnapScan</strong>
+                    <span>Pay how you like</span>
                 </div>
             </div>
         </div>
         <div class="scroll-cue" aria-hidden="true">
-            <i class="fas fa-arrow-down"></i> Scroll
+            <i class="fas fa-arrow-down"></i> Browse
         </div>
     </section>
 
-    <!-- Ticker -->
-    <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-            <span>Neural interfaces</span>
-            <span>Independent makers</span>
-            <span>Reviewed before listing</span>
-            <span>Free returns for 30 days</span>
-            <span>Neural interfaces</span>
-            <span>Independent makers</span>
-            <span>Reviewed before listing</span>
-            <span>Free returns for 30 days</span>
+    <!-- Trust strip -->
+    <div class="trust-bar">
+        <div class="trust-bar-inner" data-scroll-hint>
+            <span class="trust-item"><i class="fas fa-shield-halved"></i> Every seller verified</span>
+            <span class="trust-item"><i class="fas fa-truck-fast"></i> Courier to your door or Pargo</span>
+            <span class="trust-item"><i class="fas fa-rotate-left"></i> 30-day returns</span>
+            <span class="trust-item"><i class="fas fa-receipt"></i> All prices include VAT</span>
         </div>
     </div>
 
-    <!-- Value propositions -->
-    <section class="features">
+    <!-- Categories -->
+    <section id="categories" class="features">
         <div class="container">
-            <div class="feature-grid">
-                <div class="feature-card" data-reveal>
-                    <i class="fas fa-shield-halved"></i>
-                    <h3>Vetted listings</h3>
-                    <p>Every submission is checked by a human for spec accuracy, safety and photography before it goes
-                        live.</p>
+            <div class="section-head" data-reveal>
+                <div>
+                    <span class="eyebrow">Browse</span>
+                    <h2>Shop by category</h2>
                 </div>
-                <div class="feature-card" data-reveal style="--reveal-delay:90ms">
-                    <i class="fas fa-truck-fast"></i>
-                    <h3>Two-day dispatch</h3>
-                    <p>Orders leave our distribution hub within 48 hours, tracked end to end from checkout to doorstep.
-                    </p>
-                </div>
-                <div class="feature-card" data-reveal style="--reveal-delay:180ms">
-                    <i class="fas fa-rotate-left"></i>
-                    <h3>30-day returns</h3>
-                    <p>Try it, test it, bench it. If the hardware isn't right, send it back for a full refund.</p>
-                </div>
-                <div class="feature-card" data-reveal style="--reveal-delay:270ms">
-                    <i class="fas fa-store"></i>
-                    <h3>Maker-owned</h3>
-                    <p>Sellers keep their brand, their margin and their customers. We handle the storefront.</p>
-                </div>
+                <p class="lede">
+                    Twelve departments, thousands of listings, all from sellers who live here.
+                </p>
+            </div>
+            <div class="category-grid" id="categoryGrid" data-reveal>
+                <!-- Category tiles are rendered from the shared taxonomy -->
             </div>
         </div>
     </section>
@@ -123,12 +120,12 @@
         <div class="container">
             <div class="section-head" data-reveal>
                 <div>
-                    <span class="eyebrow">The catalogue</span>
-                    <h2>Hardware worth<br>plugging in.</h2>
+                    <span class="eyebrow">Fresh listings</span>
+                    <h2>New on the market</h2>
                 </div>
                 <p class="lede">
-                    Browse the full range of neural interfaces, cybernetics and field kit — filtered by
-                    the category you're building for.
+                    Filter by department, or search above for something specific.
+                    Prices include VAT — what you see is what you pay.
                 </p>
             </div>
             <div class="product-grid" id="productGrid">
@@ -137,30 +134,30 @@
         </div>
     </section>
 
-    <!-- Maker story -->
-    <section id="makers" class="split">
+    <!-- Seller story -->
+    <section id="sellers" class="split">
         <div class="container">
             <div class="split-inner">
                 <div class="split-media" data-reveal>
-                    <img src="cyberpunk-city.jpg" alt="A dense, neon-lit cityscape at night">
-                    <span class="badge">Built in the open</span>
+                    <img src="cyberpunk-city.jpg" alt="A South African city skyline at golden hour" class="warm-image">
+                    <span class="badge">Sellers in all nine provinces</span>
                 </div>
                 <div class="split-body" data-reveal style="--reveal-delay:120ms">
-                    <span class="eyebrow">For makers</span>
-                    <h2>Your workshop, our shelf space.</h2>
+                    <span class="eyebrow">Sell on Kaya</span>
+                    <h2>If you make it, grow it or source it — sell it here.</h2>
                     <p>
-                        NEXUS started because good independent hardware kept dying in the gap between a
-                        finished prototype and an actual storefront. We closed that gap.
+                        Whether it is a garage full of stock or a single thing you make on weekends,
+                        you can list it. No monthly fee, no lock-in, and you keep your own brand.
                     </p>
                     <ul class="split-list">
-                        <li><i class="fas fa-check"></i><span>Submit a product in a single form — details, specs and
-                                photography.</span></li>
-                        <li><i class="fas fa-check"></i><span>A real person reviews it, usually within two business
-                                days.</span></li>
-                        <li><i class="fas fa-check"></i><span>Approved listings go live with your business name attached
-                                to them.</span></li>
-                        <li><i class="fas fa-check"></i><span>Track stock, revisions and review feedback from your
-                                seller dashboard.</span></li>
+                        <li><i class="fas fa-check"></i><span>List in minutes — details, price and photos in one
+                                form.</span></li>
+                        <li><i class="fas fa-check"></i><span>A real person reviews every listing, usually within two
+                                business days.</span></li>
+                        <li><i class="fas fa-check"></i><span>Get paid by EFT into a South African bank
+                                account.</span></li>
+                        <li><i class="fas fa-check"></i><span>Track listings, stock and reviewer feedback from your
+                                dashboard.</span></li>
                     </ul>
                     <a href="sell.html" class="link-arrow">Start selling <i class="fas fa-arrow-right"></i></a>
                 </div>
@@ -173,26 +170,26 @@
         <div class="container">
             <div class="section-head" data-reveal>
                 <div>
-                    <span class="eyebrow">By the numbers</span>
-                    <h2>A marketplace that<br>actually moves.</h2>
+                    <span class="eyebrow">The market so far</span>
+                    <h2>Built by South Africans,<br>for South Africans.</h2>
                 </div>
             </div>
             <div class="stats-grid">
                 <div class="stat-block" data-reveal>
-                    <div class="stat-number" data-count-to="1200" data-count-suffix="+">0</div>
-                    <p>Products reviewed and listed since launch.</p>
+                    <div class="stat-number" data-count-to="12" data-count-suffix="">0</div>
+                    <p>Departments, from homeware to auto parts.</p>
                 </div>
                 <div class="stat-block" data-reveal style="--reveal-delay:90ms">
-                    <div class="stat-number" data-count-to="340" data-count-suffix="+">0</div>
-                    <p>Independent makers trading on the platform.</p>
+                    <div class="stat-number" data-count-to="9" data-count-suffix="">0</div>
+                    <p>Provinces with sellers and delivery coverage.</p>
                 </div>
                 <div class="stat-block" data-reveal style="--reveal-delay:180ms">
                     <div class="stat-number" data-count-to="48" data-count-suffix="h">0</div>
-                    <p>Median turnaround from submission to decision.</p>
+                    <p>Typical turnaround on a new listing review.</p>
                 </div>
                 <div class="stat-block" data-reveal style="--reveal-delay:270ms">
-                    <div class="stat-number" data-count-to="97" data-count-suffix="%">0</div>
-                    <p>Of sellers publish a second product within a month.</p>
+                    <div class="stat-number" data-count-to="0" data-count-suffix="%">0</div>
+                    <p>Listing fee. You only pay when something sells.</p>
                 </div>
             </div>
         </div>
@@ -203,31 +200,31 @@
         <div class="container">
             <div class="seller-panel" data-reveal>
                 <div>
-                    <span class="eyebrow">Sell on NEXUS</span>
-                    <h2>Three steps from workbench to storefront.</h2>
+                    <span class="eyebrow">Getting started</span>
+                    <h2>Three steps from your place to someone else's.</h2>
                     <p>
-                        No listing fee, no exclusivity clause, no waiting on a sales call. Create a seller
-                        account, submit your first product, and we'll take it from there.
+                        No listing fee, no exclusivity and no waiting on a sales call. Create a seller
+                        account, put up your first listing, and we will take it from there.
                     </p>
                     <a href="sell.html" class="btn btn-primary btn-lg"><span>Create a seller account</span></a>
                 </div>
                 <div class="seller-steps">
                     <div class="seller-step">
                         <div>
-                            <h4>Apply in two minutes</h4>
-                            <p>Tell us your business name and how to reach you.</p>
+                            <h4>Sign up in two minutes</h4>
+                            <p>Your name, your business and how to reach you.</p>
                         </div>
                     </div>
                     <div class="seller-step">
                         <div>
-                            <h4>Submit your product</h4>
-                            <p>Key details, specs and up to six photographs.</p>
+                            <h4>List what you are selling</h4>
+                            <p>Details, a price in Rand and up to six photos.</p>
                         </div>
                     </div>
                     <div class="seller-step">
                         <div>
-                            <h4>Go live</h4>
-                            <p>Approved listings appear in the catalogue immediately.</p>
+                            <h4>Start selling</h4>
+                            <p>Approved listings go live to shoppers nationwide.</p>
                         </div>
                     </div>
                 </div>
@@ -235,15 +232,16 @@
         </div>
     </section>
 
-    <!-- About -->
-    <section id="about" class="about">
+    <!-- Help / about -->
+    <section id="help" class="about">
         <div class="container container--narrow">
-            <span class="eyebrow" data-reveal>About NEXUS</span>
-            <h2 data-reveal style="--reveal-delay:60ms">We stock the hardware the big catalogues won't.</h2>
+            <span class="eyebrow" data-reveal>How it works</span>
+            <h2 data-reveal style="--reveal-delay:60ms">Shopping here should feel simple.</h2>
             <p data-reveal style="--reveal-delay:120ms">
-                NEXUS TECH is a curated marketplace for neural interfaces, cybernetic enhancements and the
-                unreasonably specific gear that comes out of small workshops. We review everything before it
-                lists, we name the maker on every product page, and we keep the storefront out of their way.
+                Prices are shown in Rand and include VAT, so the number on the product is the number you pay.
+                Delivery is a flat R79 by national courier, free once your basket passes R1 000, or R45 if you
+                would rather collect from a Pargo point. Pay by card, Instant EFT, SnapScan or cash on delivery.
+                If something is not right, you have 30 days to send it back.
             </p>
         </div>
     </section>
@@ -254,22 +252,22 @@
             <div class="section-head" data-reveal>
                 <div>
                     <span class="eyebrow">Get in touch</span>
-                    <h2>Questions? Talk to a human.</h2>
+                    <h2>Talk to a person, not a bot.</h2>
                 </div>
-                <p class="lede">Support, seller enquiries and wholesale — all answered by the same small team.</p>
+                <p class="lede">Weekdays 08:00–17:00 SAST. We answer most things the same day.</p>
             </div>
             <div class="contact-info">
                 <div class="contact-item" data-reveal>
                     <i class="fas fa-envelope"></i>
-                    <span>hello@nexustech.store</span>
+                    <span>hello@kayamarket.co.za</span>
                 </div>
                 <div class="contact-item" data-reveal style="--reveal-delay:90ms">
                     <i class="fas fa-store"></i>
-                    <span>sellers@nexustech.store</span>
+                    <span>sellers@kayamarket.co.za</span>
                 </div>
                 <div class="contact-item" data-reveal style="--reveal-delay:180ms">
-                    <i class="fas fa-location-dot"></i>
-                    <span>Neo Tokyo, Sector 7, Level 42</span>
+                    <i class="fab fa-whatsapp"></i>
+                    <span>WhatsApp 060 123 4567</span>
                 </div>
             </div>
         </div>
@@ -280,16 +278,16 @@
         <div class="container">
             <div class="footer-top">
                 <div class="footer-brand">
-                    <h3><i class="fas fa-microchip"></i> NEXUS TECH</h3>
-                    <p>A curated marketplace for independent hardware. Reviewed before it lists, shipped
-                        within two days.</p>
+                    <h3><i class="fas fa-basket-shopping"></i> Kaya Market</h3>
+                    <p>A South African marketplace where anyone can sell. Reviewed listings,
+                        nationwide delivery, prices in Rand including VAT.</p>
                 </div>
                 <div class="footer-col">
                     <h4>Shop</h4>
                     <ul>
-                        <li><a href="#products">All products</a></li>
-                        <li><a href="#products">New arrivals</a></li>
-                        <li><a href="#makers">Meet the makers</a></li>
+                        <li><a href="#products">All listings</a></li>
+                        <li><a href="#categories">Categories</a></li>
+                        <li><a href="#sellers">Meet the sellers</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -301,21 +299,23 @@
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <h4>Support</h4>
+                    <h4>Help</h4>
                     <ul>
+                        <li><a href="#help">Delivery &amp; returns</a></li>
                         <li><a href="#contact">Contact us</a></li>
-                        <li><a href="#about">About NEXUS</a></li>
                         <li><a href="admin.html">Admin</a></li>
                     </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2085 NEXUS TECH CORP. All rights reserved.</p>
-                <p>Built for independent makers.</p>
+                <p>&copy; 2026 Kaya Market. All prices in South African Rand, VAT included.</p>
+                <p>Proudly built in South Africa.</p>
             </div>
         </div>
     </footer>
 
+    <script src="js/Money.js"></script>
+    <script src="js/Marketplace.js"></script>
     <script src="js/ApiClient.js"></script>
     <script src="js/NotificationManager.js"></script>
     <script src="js/CartManager.js"></script>

@@ -23,10 +23,8 @@ class MerchantPortal {
     this.MAX_IMAGES = 6;
     this.MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-    this.categories = [
-      'processors', 'memory', 'storage', 'graphics', 'networking', 'accessories',
-      'neural-tech', 'displays', 'cybernetics', 'ar-vr', 'gaming', 'security', 'power'
-    ];
+    // Shared marketplace taxonomy
+    this.categories = Marketplace.CATEGORIES.map(c => c.slug);
   }
 
   async initialize() {
@@ -115,9 +113,7 @@ class MerchantPortal {
   }
 
   categoryOptions(selected = '') {
-    return this.categories
-      .map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${this.titleCase(c)}</option>`)
-      .join('');
+    return Marketplace.categoryOptions(selected);
   }
 
   // --- rendering ----------------------------------------------------------
@@ -138,11 +134,11 @@ class MerchantPortal {
         <aside class="portal-side">
           <div class="portal-card">
             <h3>Why sell here</h3>
-            <p>Curated catalogue, no listing fee, and your business name on every product you publish.</p>
+            <p>Shoppers in all nine provinces, no listing fee, and your business name on everything you sell.</p>
           </div>
           <div class="portal-card">
             <h3>What you'll need</h3>
-            <p>Your business details, a product description, a price, and at least one clear photograph.</p>
+            <p>Your business details, a description, a price in Rand, and at least one clear photo.</p>
           </div>
         </aside>
 
@@ -177,9 +173,9 @@ class MerchantPortal {
                   <input class="form-input" id="website" name="website" placeholder="https://">
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="description">What do you make?</label>
+                  <label class="form-label" for="description">What do you sell?</label>
                   <textarea class="form-textarea" id="description" name="description" rows="3"
-                    placeholder="A sentence or two about your workshop and products."></textarea>
+                    placeholder="A sentence or two about your business and what you stock."></textarea>
                 </div>
 
                 <h4 class="eyebrow" style="margin-top:28px">Your login</h4>
@@ -278,7 +274,7 @@ class MerchantPortal {
               <input class="form-input" id="website" name="website" placeholder="https://">
             </div>
             <div class="form-group">
-              <label class="form-label" for="description">What do you make?</label>
+              <label class="form-label" for="description">What do you sell?</label>
               <textarea class="form-textarea" id="description" name="description" rows="3"></textarea>
             </div>
             <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px">
@@ -312,7 +308,7 @@ class MerchantPortal {
           </div>
           <div class="portal-card">
             <h3>Need a hand?</h3>
-            <p>Email <strong>sellers@nexustech.store</strong> and we'll get back to you the same day.</p>
+            <p>Email <strong>sellers@kayamarket.co.za</strong> or WhatsApp 060 123 4567. Same-day replies on weekdays.</p>
           </div>
         </aside>
 
@@ -327,15 +323,15 @@ class MerchantPortal {
           ${this.merchant.status === 'suspended' ? `
             <div class="notice is-warning">
               Your seller account is suspended, so new submissions are paused. Contact
-              <strong>sellers@nexustech.store</strong> to resolve it.
+              <strong>sellers@kayamarket.co.za</strong> to sort it out.
             </div>` : ''}
 
           <div class="portal-tabs" role="tablist">
             <button class="portal-tab ${this.activeTab === 'submit' ? 'active' : ''}" data-tab="submit" role="tab">
-              ${this.editingId ? 'Edit submission' : 'Submit a product'}
+              ${this.editingId ? 'Edit submission' : 'List an item'}
             </button>
             <button class="portal-tab ${this.activeTab === 'submissions' ? 'active' : ''}" data-tab="submissions" role="tab">
-              My submissions (${this.submissions.length})
+              My listings (${this.submissions.length})
             </button>
             <button class="portal-tab ${this.activeTab === 'profile' ? 'active' : ''}" data-tab="profile" role="tab">
               Business profile
@@ -365,14 +361,14 @@ class MerchantPortal {
 
     return `
       <div class="portal-card">
-        <h3>${editing ? 'Revise your submission' : 'Submit a product for review'}</h3>
+        <h3>${editing ? 'Revise your listing' : 'List an item for review'}</h3>
         <p>${editing
           ? 'Saving your changes puts the listing back into the review queue.'
-          : 'Give us everything a customer would want to know. Listings usually clear review within two business days.'}</p>
+          : 'Tell shoppers everything they would want to know. Listings usually clear review within two business days.'}</p>
 
         <form id="submissionForm" style="margin-top:24px" novalidate>
           <div class="form-group">
-            <label class="form-label" for="name">Product name *</label>
+            <label class="form-label" for="name">Item name *</label>
             <input class="form-input" id="name" name="name" required maxlength="140"
               value="${editing ? this.escapeHtml(editing.name) : ''}">
           </div>
@@ -380,12 +376,12 @@ class MerchantPortal {
           <div class="form-group">
             <label class="form-label" for="submissionDescription">Description *</label>
             <textarea class="form-textarea" id="submissionDescription" name="description" required rows="4"
-              placeholder="What it does, what's in the box, who it's for.">${editing ? this.escapeHtml(editing.description) : ''}</textarea>
+              placeholder="What it is, what condition it is in, and who it suits.">${editing ? this.escapeHtml(editing.description) : ''}</textarea>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="price">Price (USD) *</label>
+              <label class="form-label" for="price">Price (ZAR, incl. VAT) *</label>
               <input class="form-input" type="number" id="price" name="price" required min="0.01" step="0.01"
                 value="${editing ? this.escapeHtml(editing.price) : ''}">
             </div>
@@ -414,17 +410,17 @@ class MerchantPortal {
           <div class="form-group">
             <label class="form-label" for="specifications">Specifications</label>
             <textarea class="form-textarea" id="specifications" name="specifications" rows="3"
-              placeholder='{"Weight": "1.2kg", "Battery": "18h"}'>${editing && editing.specifications && Object.keys(editing.specifications).length
+              placeholder='{"Size": "Medium", "Material": "Cotton"}'>${editing && editing.specifications && Object.keys(editing.specifications).length
                 ? this.escapeHtml(JSON.stringify(editing.specifications, null, 2)) : ''}</textarea>
-            <span class="form-hint">Optional. JSON object of key/value pairs shown on the product page.</span>
+            <span class="form-hint">Optional. JSON object of key/value pairs shown on the listing.</span>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Product images ${editing ? '' : '*'}</label>
+            <label class="form-label">Photos ${editing ? '' : '*'}</label>
             <label class="dropzone" id="dropzone">
               <i class="fas fa-cloud-arrow-up"></i>
               <strong>Drop images here or browse</strong>
-              <span>JPG, PNG, GIF or WebP · up to ${this.MAX_IMAGES} images · 5MB each</span>
+              <span>JPG, PNG, GIF or WebP · up to ${this.MAX_IMAGES} photos · 5MB each</span>
               <input type="file" id="imageInput" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
             </label>
             <div class="upload-previews" id="uploadPreviews"></div>
@@ -437,7 +433,7 @@ class MerchantPortal {
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
             <button type="submit" class="btn btn-primary" id="submitBtn">
-              <span>${editing ? 'Save and resubmit' : 'Submit for review'}</span>
+              <span>${editing ? 'Save and resubmit' : 'Send for review'}</span>
             </button>
             ${editing ? '<button type="button" class="btn btn-secondary" id="cancelEditBtn">Cancel edit</button>' : ''}
           </div>
@@ -451,8 +447,8 @@ class MerchantPortal {
       return `
         <div class="empty-state portal-card">
           <i class="fas fa-inbox"></i>
-          <h3>No submissions yet</h3>
-          <p>Once you submit a product it will appear here with its review status.</p>
+          <h3>Nothing listed yet</h3>
+          <p>Once you list an item it will appear here with its review status.</p>
         </div>
       `;
     }
@@ -479,8 +475,8 @@ class MerchantPortal {
         <div class="submission-body">
           <h4>${this.escapeHtml(submission.name)}</h4>
           <div class="submission-meta">
-            <span>$${Number(submission.price).toFixed(2)}</span>
-            <span>${this.escapeHtml(this.titleCase(submission.category))}</span>
+            <span>${Money.format(Number(submission.price))}</span>
+            <span>${this.escapeHtml(Marketplace.categoryLabel(submission.category))}</span>
             <span>${submission.inventory} in stock</span>
             <span>Submitted ${this.formatDate(submission.createdAt)}</span>
           </div>
@@ -506,7 +502,7 @@ class MerchantPortal {
     return `
       <div class="portal-card">
         <h3>Business profile</h3>
-        <p>This is what customers see next to your products.</p>
+        <p>This is what shoppers see next to your listings.</p>
         <form id="profileForm" style="margin-top:24px">
           <div class="form-group">
             <label class="form-label" for="profileBusinessName">Business name *</label>

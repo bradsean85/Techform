@@ -6,7 +6,14 @@
 class EmailService {
   constructor() {
     this.enabled = process.env.EMAIL_ENABLED === 'true';
-    this.fromEmail = process.env.FROM_EMAIL || 'noreply@nexustech.com';
+    this.fromEmail = process.env.FROM_EMAIL || 'noreply@kayamarket.co.za';
+  }
+
+  // Format an amount as South African Rand: R1 234,56
+  formatRand(amount) {
+    const value = Number(amount) || 0;
+    const [whole, fraction] = value.toFixed(2).split('.');
+    return 'R' + whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + fraction;
   }
 
   /**
@@ -95,15 +102,15 @@ class EmailService {
       <tr>
         <td>${item.product?.name || 'Product'}</td>
         <td>${item.quantity}</td>
-        <td>$${item.price.toFixed(2)}</td>
-        <td>$${(item.price * item.quantity).toFixed(2)}</td>
+        <td>${this.formatRand(item.price)}</td>
+        <td>${this.formatRand((item.price * item.quantity))}</td>
       </tr>
     `).join('');
 
     return {
       to: user.email,
       from: this.fromEmail,
-      subject: `Order Confirmation - NEXUS TECH #${order.id}`,
+      subject: `Order Confirmation - Kaya Market #${order.id}`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -126,7 +133,7 @@ class EmailService {
         <body>
           <div class="container">
             <div class="header">
-              <h1>🤖 NEXUS TECH</h1>
+              <h1>🧺 Kaya Market</h1>
               <h2>Order Confirmation</h2>
             </div>
             
@@ -158,7 +165,7 @@ class EmailService {
               </table>
               
               <div class="total">
-                <p>Total Amount: $${order.totalAmount.toFixed(2)}</p>
+                <p>Total Amount: ${this.formatRand(order.totalAmount)}</p>
               </div>
               
               <h3>Shipping Address</h3>
@@ -171,11 +178,11 @@ class EmailService {
               
               <p>We'll send you another email when your order ships.</p>
               
-              <p>Thanks for choosing NEXUS TECH!</p>
+              <p>Thanks for shopping with Kaya Market!</p>
             </div>
             
             <div class="footer">
-              <p>NEXUS TECH - Interface with tomorrow's technology today</p>
+              <p>Kaya Market - buy and sell anything, delivered across South Africa</p>
               <p>This is an automated message. Please do not reply to this email.</p>
             </div>
           </div>
@@ -202,7 +209,7 @@ class EmailService {
     return {
       to: user.email,
       from: this.fromEmail,
-      subject: `Order Update - NEXUS TECH #${order.id}`,
+      subject: `Order Update - Kaya Market #${order.id}`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -222,7 +229,7 @@ class EmailService {
         <body>
           <div class="container">
             <div class="header">
-              <h1>🤖 NEXUS TECH</h1>
+              <h1>🧺 Kaya Market</h1>
               <h2>Order Status Update</h2>
             </div>
             
@@ -238,11 +245,11 @@ class EmailService {
               
               <p>You can track your order status anytime by logging into your account.</p>
               
-              <p>Thank you for choosing NEXUS TECH!</p>
+              <p>Thank you for shopping with Kaya Market!</p>
             </div>
             
             <div class="footer">
-              <p>NEXUS TECH - Interface with tomorrow's technology today</p>
+              <p>Kaya Market - buy and sell anything, delivered across South Africa</p>
               <p>This is an automated message. Please do not reply to this email.</p>
             </div>
           </div>
@@ -259,7 +266,7 @@ class EmailService {
     return {
       to: user.email,
       from: this.fromEmail,
-      subject: `Your Order Has Shipped - NEXUS TECH #${order.id}`,
+      subject: `Your Order Has Shipped - Kaya Market #${order.id}`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -279,7 +286,7 @@ class EmailService {
         <body>
           <div class="container">
             <div class="header">
-              <h1>🤖 NEXUS TECH</h1>
+              <h1>🧺 Kaya Market</h1>
               <h2>Your Order Has Shipped!</h2>
             </div>
             
@@ -300,11 +307,11 @@ class EmailService {
               
               <p>Your order should arrive within 3-5 business days.</p>
               
-              <p>Thank you for choosing NEXUS TECH!</p>
+              <p>Thank you for shopping with Kaya Market!</p>
             </div>
             
             <div class="footer">
-              <p>NEXUS TECH - Interface with tomorrow's technology today</p>
+              <p>Kaya Market - buy and sell anything, delivered across South Africa</p>
               <p>This is an automated message. Please do not reply to this email.</p>
             </div>
           </div>

@@ -1,8 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 /* ==========================================================================
-   NEXUS TECH — design system
-   Editorial, generous, product-forward layout with kinetic accents.
+   Kaya Market — design system
+   A warm, generous, product-forward marketplace for South Africa.
+   Earth-toned palette, editorial serif headings, unhurried layout.
    ========================================================================== */
 
 *,
@@ -14,34 +15,34 @@
 }
 
 :root {
-    /* Surfaces */
-    --canvas: #F6F4F0;
-    --canvas-warm: #EFEBE4;
+    /* Surfaces — warm cream and sand rather than cool grey */
+    --canvas: #FBF7F0;
+    --canvas-warm: #F2E9DC;
     --surface: #FFFFFF;
-    --ink: #14141A;
-    --ink-2: #23232B;
-    --ink-soft: #5A5A66;
-    --ink-mute: #8A8A96;
-    --line: rgba(20, 20, 26, 0.12);
-    --line-soft: rgba(20, 20, 26, 0.07);
+    --ink: #2A2118;
+    --ink-2: #3A2E22;
+    --ink-soft: #6B5C4C;
+    --ink-mute: #9A8B79;
+    --line: rgba(42, 33, 24, 0.14);
+    --line-soft: rgba(42, 33, 24, 0.08);
 
-    /* Accents */
-    --accent: #2F4BFF;
-    --accent-hover: #1E37D6;
-    --accent-2: #FF5A3C;
-    --accent-3: #7B5CFF;
-    --accent-grad: linear-gradient(100deg, #2F4BFF 0%, #7B5CFF 48%, #FF5A3C 100%);
+    /* Accents — terracotta, ochre and protea green */
+    --accent: #C2562A;
+    --accent-hover: #A5451F;
+    --accent-2: #E0A32E;
+    --accent-3: #1F6F5C;
+    --accent-grad: linear-gradient(100deg, #E0A32E 0%, #C2562A 52%, #A5361F 100%);
 
     /* Status */
-    --ok: #12805C;
-    --ok-soft: rgba(18, 128, 92, 0.1);
+    --ok: #1F6F5C;
+    --ok-soft: rgba(31, 111, 92, 0.12);
     --warn: #B4630B;
-    --warn-soft: rgba(180, 99, 11, 0.12);
-    --danger: #C2321B;
-    --danger-soft: rgba(194, 50, 27, 0.1);
+    --warn-soft: rgba(180, 99, 11, 0.14);
+    --danger: #B23320;
+    --danger-soft: rgba(178, 51, 32, 0.12);
 
-    /* Type */
-    --font-display: 'Space Grotesk', 'Helvetica Neue', sans-serif;
+    /* Type — editorial serif headings over a clean sans */
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
     /* Shape + depth */
@@ -55,20 +56,24 @@
 
     /* Rhythm */
     --header-h: 74px;
+    /* Real header height, published by SiteMotion — the header grows extra
+       rows on narrow screens, so fixed offsets are not safe */
+    --header-total: 74px;
+    --header-rest: 74px;
     --section-y: clamp(72px, 9vw, 132px);
     --gutter: clamp(20px, 5vw, 56px);
     --ease: cubic-bezier(0.22, 0.68, 0.28, 1);
 
     /* Legacy aliases kept so older markup keeps rendering sensibly */
-    --dark-bg: #14141A;
-    --darker-bg: #0E0E13;
-    --neon-blue: #2F4BFF;
-    --neon-cyan: #2F4BFF;
-    --neon-purple: #7B5CFF;
-    --neon-pink: #FF5A3C;
-    --neon-orange: #FF5A3C;
-    --neon-red: #C2321B;
-    --neon-green: #12805C;
+    --dark-bg: #2A2118;
+    --darker-bg: #1C1610;
+    --neon-blue: #C2562A;
+    --neon-cyan: #C2562A;
+    --neon-purple: #1F6F5C;
+    --neon-pink: #E0A32E;
+    --neon-orange: #E0A32E;
+    --neon-red: #B23320;
+    --neon-green: #1F6F5C;
 }
 
 html {
@@ -164,8 +169,10 @@ h3,
 h4 {
     font-family: var(--font-display);
     font-weight: 600;
-    line-height: 1.06;
-    letter-spacing: -0.025em;
+    line-height: 1.1;
+    /* Serifs need far less negative tracking than a grotesk */
+    letter-spacing: -0.012em;
+    font-variation-settings: 'SOFT' 20, 'WONK' 1;
     color: var(--ink);
 }
 
@@ -566,10 +573,43 @@ body.has-hero .header:not(.is-scrolled) .nav-icons i:hover {
     background: rgba(255, 255, 255, 0.16);
 }
 
+/* Anchors the basket badge to the basket, not the icon row, so injected
+   icons (like the account button) cannot displace it. */
+.cart-button {
+    position: relative;
+    display: inline-flex;
+}
+
+.auth-button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    font-size: 1.02rem;
+    color: var(--ink);
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.auth-button:hover {
+    background: rgba(42, 33, 24, 0.07);
+    transform: translateY(-1px);
+}
+
+body.has-hero .header:not(.is-scrolled) .auth-button {
+    color: #fff;
+}
+
+body.has-hero .header:not(.is-scrolled) .auth-button:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
 .cart-count {
     position: absolute;
-    top: 2px;
-    right: -2px;
+    top: -1px;
+    right: -3px;
     min-width: 19px;
     height: 19px;
     padding: 0 5px;
@@ -617,6 +657,244 @@ body.has-hero .header:not(.is-scrolled) .nav-icons i:hover {
     box-shadow: 0 0 0 3px rgba(47, 75, 255, 0.14) !important;
 }
 
+/* Header search — the primary way people find things in a marketplace ----- */
+
+.nav-search {
+    flex: 1;
+    max-width: 460px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.nav-search input {
+    width: 100%;
+    padding: 11px 44px 11px 42px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: 0.92rem;
+    color: var(--ink);
+    transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.nav-search input::placeholder {
+    color: var(--ink-mute);
+}
+
+.nav-search input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(194, 86, 42, 0.14);
+}
+
+.nav-search .search-icon {
+    position: absolute;
+    left: 15px;
+    font-size: 0.9rem;
+    color: var(--ink-mute);
+    pointer-events: none;
+}
+
+.nav-search button {
+    position: absolute;
+    right: 5px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--canvas);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background-color 0.25s var(--ease);
+}
+
+.nav-search button:hover {
+    background: var(--accent);
+}
+
+/* On the hero the search bar sits on glass rather than solid white */
+body.has-hero .header:not(.is-scrolled) .nav-search input {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+body.has-hero .header:not(.is-scrolled) .nav-search input::placeholder,
+body.has-hero .header:not(.is-scrolled) .nav-search .search-icon {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+body.has-hero .header:not(.is-scrolled) .nav-search button {
+    background: #fff;
+    color: var(--ink);
+}
+
+/* Category strip ---------------------------------------------------------- */
+
+.category-bar {
+    background: var(--canvas);
+    border-bottom: 1px solid var(--line-soft);
+}
+
+body.has-hero .header:not(.is-scrolled) .category-bar {
+    background: transparent;
+    border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+.category-bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    height: 48px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.category-bar-inner::-webkit-scrollbar {
+    display: none;
+}
+
+/*
+ * Horizontal scrollers fade at whichever edge has more content, so it is
+ * obvious that the row continues. SiteMotion toggles the classes; without
+ * JS the row still scrolls, just without the hint.
+ */
+[data-scroll-hint] {
+    --hint-fade: 44px;
+}
+
+[data-scroll-hint].can-scroll-right {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--hint-fade)), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--hint-fade)), transparent);
+}
+
+[data-scroll-hint].can-scroll-left {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--hint-fade)), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - var(--hint-fade)), transparent);
+}
+
+[data-scroll-hint].can-scroll-left.can-scroll-right {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--hint-fade),
+            #000 calc(100% - var(--hint-fade)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--hint-fade),
+            #000 calc(100% - var(--hint-fade)), transparent);
+}
+
+.category-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.category-link i {
+    font-size: 0.82rem;
+    color: var(--accent);
+}
+
+.category-link:hover,
+.category-link.is-active {
+    background: var(--canvas-warm);
+    color: var(--ink);
+}
+
+body.has-hero .header:not(.is-scrolled) .category-link {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+body.has-hero .header:not(.is-scrolled) .category-link i {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+body.has-hero .header:not(.is-scrolled) .category-link:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+/* Category tiles on the landing page */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+}
+
+.category-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.category-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+}
+
+.category-tile i {
+    font-size: 1.3rem;
+    color: var(--accent);
+}
+
+.category-tile span {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* Trust strip ------------------------------------------------------------- */
+
+.trust-bar {
+    background: var(--canvas-warm);
+    border-bottom: 1px solid var(--line-soft);
+    padding: 14px 0;
+}
+
+.trust-bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(18px, 4vw, 48px);
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+}
+
+.trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+}
+
+.trust-item i {
+    color: var(--accent-3);
+    font-size: 0.85rem;
+}
+
 /* Mobile nav -------------------------------------------------------------- */
 
 .mobile-nav-toggle {
@@ -645,13 +923,19 @@ body.has-hero .header:not(.is-scrolled) .nav-icons i:hover {
     min-height: min(100svh, 900px);
     display: flex;
     align-items: flex-end;
-    padding: calc(var(--header-h) + 80px) 0 clamp(56px, 8vw, 92px);
+    padding: calc(var(--header-rest) + 60px) 0 clamp(56px, 8vw, 92px);
     background: var(--ink);
     color: #fff;
     overflow: hidden;
     isolation: isolate;
 }
 
+/*
+ * The source photograph is a cold, neon-lit tech skyline. Grading it in the
+ * browser re-reads the same image as a warm city at golden hour: sepia pulls
+ * the blues and magentas towards amber, saturate puts the life back, and the
+ * hue nudge keeps the remaining lights sunset-orange rather than pink.
+ */
 .hero::before {
     content: '';
     position: absolute;
@@ -659,6 +943,7 @@ body.has-hero .header:not(.is-scrolled) .nav-icons i:hover {
     background-image: url('cyberpunk-city.jpg');
     background-size: cover;
     background-position: center 60%;
+    filter: sepia(0.62) saturate(1.5) hue-rotate(-14deg) brightness(1.08) contrast(0.94);
     transform: scale(1.06);
     animation: heroDrift 24s ease-in-out infinite alternate;
     z-index: -2;
@@ -669,8 +954,13 @@ body.has-hero .header:not(.is-scrolled) .nav-icons i:hover {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(to top, rgba(10, 10, 14, 0.92) 0%, rgba(10, 10, 14, 0.5) 42%, rgba(10, 10, 14, 0.35) 100%),
-        linear-gradient(to right, rgba(10, 10, 14, 0.6) 0%, transparent 62%);
+        /* Warm sun wash from the horizon */
+        radial-gradient(120% 80% at 72% 78%, rgba(224, 163, 46, 0.5) 0%, transparent 58%),
+        /* Amber haze across the sky so the top half reads sunset, not dusk */
+        linear-gradient(to bottom, rgba(214, 138, 60, 0.4) 0%, rgba(196, 112, 48, 0.16) 38%, transparent 62%),
+        /* Legibility scrim, warmed rather than neutral */
+        linear-gradient(to top, rgba(38, 24, 14, 0.93) 0%, rgba(48, 30, 18, 0.55) 44%, rgba(60, 38, 22, 0.28) 100%),
+        linear-gradient(to right, rgba(38, 24, 14, 0.62) 0%, transparent 64%);
     z-index: -1;
 }
 
@@ -697,12 +987,12 @@ body.has-hero .header:not(.is-scrolled) .nav-icons i:hover {
 
 .hero-content h1,
 .hero-content h2 {
-    font-size: clamp(2.7rem, 7.6vw, 6rem);
-    font-weight: 600;
-    line-height: 0.98;
-    letter-spacing: -0.04em;
+    font-size: clamp(2.6rem, 7vw, 5.4rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
     color: #fff;
-    max-width: 15ch;
+    max-width: 16ch;
     margin-bottom: 26px;
 }
 
@@ -1268,6 +1558,11 @@ body.has-hero .header:not(.is-scrolled) .nav-icons i:hover {
     object-fit: cover;
     opacity: 0.92;
     transition: transform 1.1s var(--ease);
+}
+
+/* Same golden-hour grade as the hero, for reuse of the city photograph */
+.warm-image {
+    filter: sepia(0.62) saturate(1.5) hue-rotate(-14deg) brightness(1.05) contrast(0.94);
 }
 
 .split:hover .split-media img {
@@ -2764,7 +3059,7 @@ input[type="checkbox"] {
    -------------------------------------------------------------------------- */
 
 .page-hero {
-    padding: calc(var(--header-h) + clamp(56px, 8vw, 96px)) 0 clamp(40px, 6vw, 72px);
+    padding: calc(var(--header-rest) + clamp(40px, 6vw, 72px)) 0 clamp(40px, 6vw, 72px);
     background: var(--canvas-warm);
     border-bottom: 1px solid var(--line-soft);
 }
@@ -2799,7 +3094,7 @@ input[type="checkbox"] {
 
 .portal-side {
     position: sticky;
-    top: calc(var(--header-h) + 24px);
+    top: calc(var(--header-total) + 24px);
     display: grid;
     gap: 16px;
 }
@@ -3132,6 +3427,23 @@ input[type="checkbox"] {
    Responsive
    -------------------------------------------------------------------------- */
 
+/* Between roughly 900 and 1200 the nav row is tight: give the search bar
+   back the space by tightening the gaps around it rather than shrinking it. */
+@media (max-width: 1200px) and (min-width: 769px) {
+    .navbar {
+        gap: 16px;
+    }
+
+    .nav-menu {
+        gap: 20px;
+    }
+
+    .nav-search {
+        flex: 1 1 300px;
+        min-width: 220px;
+    }
+}
+
 @media (max-width: 1024px) {
     .portal-grid {
         grid-template-columns: 1fr;
@@ -3171,7 +3483,7 @@ input[type="checkbox"] {
 
     .nav-menu {
         position: fixed;
-        top: var(--header-h);
+        top: var(--header-total);
         left: 0;
         right: 0;
         flex-direction: column;
@@ -3219,10 +3531,73 @@ input[type="checkbox"] {
         border-color: var(--ink);
     }
 
+    /* Brand takes the slack so brand, icons and the menu toggle share one
+       row; only the search field wraps onto a second row. */
+    .nav-brand {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
     .nav-icons {
         order: 2;
-        margin-left: auto;
-        margin-right: 4px;
+        margin-right: 2px;
+    }
+
+    /* Search moves to its own row under the brand on small screens */
+    .nav-search {
+        order: 4;
+        flex: 0 0 100%;
+        max-width: none;
+        margin: 0 0 10px;
+    }
+
+    .nav-search input {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .navbar {
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: 10px;
+    }
+
+    .navbar>.nav-brand,
+    .navbar>.nav-icons,
+    .navbar>.mobile-nav-toggle {
+        margin-bottom: 10px;
+    }
+
+    .category-bar-inner {
+        height: 42px;
+    }
+
+    /* Full navigation at rest; collapse the strip once the page scrolls so
+       the sticky header stays compact while browsing. */
+    .category-bar {
+        overflow: hidden;
+        max-height: 60px;
+        transition: max-height 0.35s var(--ease), opacity 0.25s var(--ease);
+    }
+
+    .header.is-scrolled .category-bar {
+        max-height: 0;
+        opacity: 0;
+    }
+
+    .trust-bar-inner {
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+    }
+
+    .trust-bar-inner::-webkit-scrollbar {
+        display: none;
+    }
+
+    .trust-item {
+        white-space: nowrap;
     }
 
     .navbar {
@@ -3250,7 +3625,10 @@ input[type="checkbox"] {
     }
 
     .hero {
-        min-height: 92svh;
+        /* Leave the next section peeking above the fold rather than filling
+           the whole screen with chrome plus hero */
+        min-height: auto;
+        padding-bottom: 40px;
         align-items: flex-end;
     }
 
@@ -3262,8 +3640,35 @@ input[type="checkbox"] {
         display: none;
     }
 
+    .hero-content p {
+        font-size: 1rem;
+        margin-bottom: 28px;
+    }
+
+    /* One compact scrollable row instead of three stacked ones */
     .hero-meta {
-        gap: 24px 32px;
+        flex-wrap: nowrap;
+        gap: 28px;
+        margin-top: 32px;
+        padding-top: 20px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .hero-meta::-webkit-scrollbar {
+        display: none;
+    }
+
+    .hero-meta-item {
+        flex-shrink: 0;
+    }
+
+    .hero-meta-item strong {
+        font-size: 1.25rem;
+    }
+
+    .hero-meta-item span {
+        font-size: 0.72rem;
     }
 
     .product-grid {
@@ -3338,9 +3743,14 @@ input[type="checkbox"] {
         gap: 8px;
     }
 
+    /* Two columns still fit comfortably on a tablet or large phone */
     .footer-top {
-        grid-template-columns: 1fr;
-        gap: 32px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 28px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
     }
 
     /* Comfortable tap targets on touch devices */
@@ -3375,7 +3785,33 @@ input[type="checkbox"] {
 @media (max-width: 480px) {
     .hero-content h1,
     .hero-content h2 {
-        font-size: clamp(2.2rem, 11vw, 3rem);
+        font-size: clamp(2.1rem, 10.5vw, 2.9rem);
+    }
+
+    /* Only stack the footer completely on the narrowest screens */
+    .footer-top {
+        grid-template-columns: 1fr;
+        gap: 26px;
+    }
+
+    /* Tighten just enough that brand, icons and toggle share one row
+       instead of the toggle wrapping onto its own */
+    .navbar {
+        gap: 6px;
+    }
+
+    .nav-brand h1 {
+        font-size: 0.95rem;
+        gap: 7px;
+    }
+
+    .nav-brand i {
+        font-size: 0.9rem;
+    }
+
+    .mobile-nav-toggle {
+        width: 44px;
+        flex-shrink: 0;
     }
 
     .hero-actions {
@@ -3395,6 +3831,62 @@ input[type="checkbox"] {
 
     .merchant-stats {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Touch targets
+
+   Applied on any touch device (regardless of screen width) and on narrow
+   viewports, since some touch hybrids still report a fine pointer.
+   -------------------------------------------------------------------------- */
+
+@media (pointer: coarse), (max-width: 768px) {
+
+    .nav-icons i,
+    .auth-button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .category-link {
+        padding-top: 11px;
+        padding-bottom: 11px;
+    }
+
+    .filter-button,
+    .portal-tab,
+    .auth-tab,
+    .nav-button {
+        min-height: 44px;
+    }
+
+    .quantity-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .modal-close,
+    .close-btn,
+    .close,
+    .remove-item {
+        width: 44px;
+        height: 44px;
+    }
+
+    .nav-menu a {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .upload-preview button {
+        width: 30px;
+        height: 30px;
+    }
+
+    .mobile-nav-toggle {
+        width: 44px;
+        height: 44px;
     }
 }
 
